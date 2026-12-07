@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policing Research &amp; Innovation | Science and Technology in Policing (OPCSA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0b1d3a',
+              800: '#13294b',
+              700: '#1d3b66',
+              100: '#e8eef5',
+            },
+            teal: {
+              700: '#00616b',
+              600: '#007a87',
+              500: '#00a3ad',
+              50: '#e6f5f6',
+            },
+            surface: '#f4f6f8',
+            bordergrey: '#d8e0e8',
+            ink: '#1a202c',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Accessible focus outlines and smooth transitions */
+    *:focus-visible {
+      outline: 3px solid #00a3ad;
+      outline-offset: 2px;
+    }
+    .map-region {
+      transition: fill 0.18s ease, stroke 0.18s ease;
+      cursor: pointer;
+    }
+    .map-region:hover {
+      fill: #00a3ad;
+    }
+    .map-region.active {
+      fill: #007a87;
+      stroke: #0b1d3a;
+      stroke-width: 2;
+    }
+    /* Subtle scrollbar for drawers */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f4f6f8;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #c0ccd8;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-white text-ink font-sans antialiased leading-relaxed min-h-screen flex flex-col">
+
+  <!-- Skip to main content link for keyboard accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-navy-900 focus:text-white focus:px-4 focus:py-2 focus:rounded">
+    Skip to main content
+  </a>
+
+  <!-- Prototype & Stakeholder Session Banner -->
+  <div class="bg-navy-900 text-white text-xs sm:text-sm border-b border-navy-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block px-2 py-0.5 rounded bg-teal-600 text-white font-semibold uppercase tracking-wide text-[11px]">Prototype</span>
+        <span class="text-slate-200">Policing Research &amp; Innovation Hub — Interactive Review &amp; Standalone HTML Generator</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="queue-badge-top" class="hidden text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded">
+          0 pending review
+        </span>
+        <button id="toggle-editor-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-teal-600 hover:bg-teal-500 text-white font-medium text-xs transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span>Editor &amp; HTML Export Mode</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official-style OPCSA / science.police.uk Header -->
+  <header class="bg-white border-b border-bordergrey sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+        <!-- OPCSA Brand Emblem -->
+        <a href="#hub" onclick="navigateTo('hub'); return false;" class="flex items-center gap-3 group">
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="44" height="44" rx="8" fill="#0b1d3a"/>
+            <path d="M22 7L34 12.5V22C34 29.2 28.8 35.1 22 37C15.2 35.1 10 29.2 10 22V12.5L22 7Z" stroke="#00a3ad" stroke-width="2.2" fill="#13294b"/>
+            <circle cx="22" cy="21" r="4.5" stroke="#ffffff" stroke-width="2"/>
+            <path d="M22 12V16.5M22 25.5V30M13.5 21H17.5M26.5 21H30.5" stroke="#00a3ad" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="leading-tight">
+            <div class="text-sm sm:text-base font-bold text-navy-900 group-hover:text-teal-600 transition">
+              Science and Technology in Policing
+            </div>
+            <div class="text-[11px] sm:text-xs text-slate-600 font-medium">
+              Office of the Police Chief Scientific Adviser &nbsp;|&nbsp; <span class="text-teal-600 font-semibold">science.police.uk</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Primary Site Navigation (Existing site structure) -->
+        <nav aria-label="Primary site navigation" class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <button type="button" onclick="navigateTo('hub')" class="px-3 py-2 rounded text-slate-700 hover:bg-surface hover:text-navy-900 transition">Home</button>
+          <button type="button" onclick="navigateTo('hub'); setTimeout(()=>document.getElementById('system-section')?.scrollIntoView({behavior:'smooth'}), 100)" class="px-3 py-2 rounded text-slate-700 hover:bg-surface hover:text-navy-900 transition">About the Science System</button>
+          <button type="button" onclick="navigateTo('hub')" class="px-3 py-2 rounded bg-navy-100 text-navy-900 font-semibold border border-navy-900/10">
+            Ways to Work With Us
+          </button>
+          <button type="button" onclick="navigateTo('funding')" class="px-3 py-2 rounded text-slate-700 hover:bg-surface hover:text-navy-900 transition">Funding</button>
+          <button type="button" onclick="navigateTo('cases')" class="px-3 py-2 rounded text-slate-700 hover:bg-surface hover:text-navy-900 transition">Case Studies</button>
+          <button type="button" onclick="navigateTo('themes')" class="px-3 py-2 rounded text-slate-700 hover:bg-surface hover:text-navy-900 transition">Library &amp; Events</button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded border border-bordergrey text-navy-900 hover:bg-surface" aria-label="Toggle navigation menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Secondary Hub Sub-Navigation Bar -->
+    <div class="bg-navy-800 text-white border-t border-navy-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between py-2 gap-4">
+          <div class="text-xs uppercase tracking-wider text-teal-500 font-bold shrink-0 hidden sm:block">
+            Policing Research &amp; Innovation
+          </div>
+          <nav id="hub-subnav" aria-label="Policing Research and Innovation Hub navigation" class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 text-xs sm:text-sm font-medium">
+            <!-- Populated by JS -->
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-bordergrey px-4 py-3 space-y-1 text-sm">
+      <button type="button" onclick="navigateTo('hub'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Hub Overview</button>
+      <button type="button" onclick="navigateTo('regional'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Regional Network</button>
+      <button type="button" onclick="navigateTo('challenges'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Policing Challenges</button>
+      <button type="button" onclick="navigateTo('cases'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Case Studies &amp; Blueprints</button>
+      <button type="button" onclick="navigateTo('funding'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Funding &amp; Opportunities</button>
+      <button type="button" onclick="navigateTo('work'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Work With Us</button>
+      <button type="button" onclick="navigateTo('themes'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded hover:bg-surface font-medium">Themes, Events &amp; Learning</button>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notification Area (No alert() used anywhere) -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <!-- Main Content Container -->
+  <main id="main-content" class="flex-1">
+    <!-- Dynamically rendered active page -->
+  </main>
+
+  <!-- Official-Style Public Sector Footer -->
+  <footer class="bg-navy-900 text-slate-300 mt-16 border-t-4 border-teal-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+        <div class="md:col-span-2">
+          <div class="text-white font-bold text-base mb-2">Science and Technology in Policing</div>
+          <p class="text-slate-300 max-w-md text-xs sm:text-sm leading-relaxed">
+            Hosted by the Office of the Police Chief Scientific Adviser (OPCSA). This public hub connects policing problems with regional support, research, evidence, and funding opportunities.
+          </p>
+          <p class="text-xs text-slate-400 mt-4">
+            Sensitive operational detail, national catalogue records, NSIB returns, and draft evaluations remain in permissioned internal workspaces (RSIM Zone / SharePoint).
+          </p>
+        </div>
+        <div>
+          <div class="text-white font-semibold mb-3">Hub Sections</div>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><button type="button" onclick="navigateTo('regional')" class="hover:text-teal-500 transition">Regional Network</button></li>
+            <li><button type="button" onclick="navigateTo('challenges')" class="hover:text-teal-500 transition">Policing Challenges</button></li>
+            <li><button type="button" onclick="navigateTo('cases')" class="hover:text-teal-500 transition">Case Studies &amp; Blueprints</button></li>
+            <li><button type="button" onclick="navigateTo('funding')" class="hover:text-teal-500 transition">Funding &amp; Opportunities</button></li>
+            <li><button type="button" onclick="navigateTo('work')" class="hover:text-teal-500 transition">Work With Us</button></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-white font-semibold mb-3">Governance &amp; Tools</div>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><button type="button" onclick="openEditorDrawer('export')" class="hover:text-teal-500 transition">Export Standalone HTML Pages</button></li>
+            <li><button type="button" onclick="openEditorDrawer('submit')" class="hover:text-teal-500 transition">RSIM Content Submission</button></li>
+            <li><a href="https://science.police.uk/" target="_blank" rel="noopener noreferrer" class="hover:text-teal-500 transition">science.police.uk (Live Site) ↗</a></li>
+            <li><a href="https://www.npcc.police.uk/SysSiteAssets/media/downloads/publications/publications-log/ddat/2025/251022-npcc-policing-problem-book-2025.pdf?_t_id=E0SQBGGBvquMixIzRDLHgQ%3d%3d&_t_uuid=ieAJrVxiSHefqmmhE95wWQ&_t_q=problem+&_t_tags=siteid%3a3130f8ed-b1e8-4a26-ad29-148e2941a2bd%2clanguage%3aen%2candquerymatch&_t_hit.id=Cds_Soh_Web_Models_Media_GenericMedia/_aa04d898-c919-4c59-bec2-8e55bb19167b_en-GB&_t_hit.pos=1" target="_blank" rel="noopener noreferrer" class="hover:text-teal-500 transition">NPCC Problem Book 2025 (PDF) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-navy-700 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-400">
+        <span>© Office of the Police Chief Scientific Adviser (OPCSA) — Prototype for Stakeholder Review</span>
+        <span>All public items carry a designated Content Owner, Review Date, and Publication Approval.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Secondary Asset Modal: Ecosystem Infographic -->
+  <div id="infographic-modal" class="hidden fixed inset-0 z-50 bg-navy-900/75 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="infographic-title">
+    <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-bordergrey">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-bordergrey bg-surface">
+        <div>
+          <h3 id="infographic-title" class="text-lg font-bold text-navy-900">Policing Science &amp; Technology Ecosystem (Secondary Asset)</h3>
+          <p class="text-xs text-slate-600">Visual summary of Engage · Evolve · Embed supported throughout by the S&amp;T Profession &amp; Academy.</p>
+        </div>
+        <button type="button" onclick="closeInfographicModal()" class="p-2 rounded hover:bg-slate-200 text-slate-700" aria-label="Close modal">✕</button>
+      </div>
+      <div class="p-6">
+        <svg viewBox="0 0 820 380" class="w-full h-auto rounded-lg border border-bordergrey bg-surface" xmlns="http://www.w3.org/2000/svg">
+          <!-- Engage -->
+          <rect x="24" y="28" width="235" height="215" rx="10" fill="#ffffff" stroke="#0b1d3a" stroke-width="2"/>
+          <rect x="24" y="28" width="235" height="44" rx="10" fill="#0b1d3a"/>
+          <text x="141" y="56" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">1. ENGAGE</text>
+          <text x="42" y="98" fill="#1a202c" font-size="13" font-weight="bold">Define Policing Challenges</text>
+          <text x="42" y="122" fill="#475569" font-size="12">• NPCC Policing Problem Book</text>
+          <text x="42" y="144" fill="#475569" font-size="12">• Areas of Research Interest</text>
+          <text x="42" y="166" fill="#475569" font-size="12">• Regional Network (RSIMs)</text>
+          <text x="42" y="188" fill="#475569" font-size="12">• Force &amp; partner dialogue</text>
+          <text x="42" y="220" fill="#007a87" font-size="11" font-weight="bold">Output: Clear operational problem</text>
+
+          <!-- Arrow 1 -->
+          <path d="M266 135 H288" stroke="#007a87" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <!-- Evolve -->
+          <rect x="292" y="28" width="235" height="215" rx="10" fill="#ffffff" stroke="#007a87" stroke-width="2"/>
+          <rect x="292" y="28" width="235" height="44" rx="10" fill="#007a87"/>
+          <text x="410" y="56" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">2. EVOLVE</text>
+          <text x="310" y="98" fill="#1a202c" font-size="13" font-weight="bold">Test, Research &amp; Fund</text>
+          <text x="310" y="122" fill="#475569" font-size="12">• Police STAR &amp; Test &amp; Learn</text>
+          <text x="310" y="144" fill="#475569" font-size="12">• P-ACE Academic Centres</text>
+          <text x="310" y="166" fill="#475569" font-size="12">• Industry engagement routes</text>
+          <text x="310" y="188" fill="#475569" font-size="12">• UKRI / Innovate UK / Horizon</text>
+          <text x="310" y="220" fill="#007a87" font-size="11" font-weight="bold">Output: Tested prototypes &amp; pilots</text>
+
+          <!-- Arrow 2 -->
+          <path d="M534 135 H556" stroke="#007a87" stroke-width="3"/>
+
+          <!-- Embed -->
+          <rect x="560" y="28" width="235" height="215" rx="10" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+          <rect x="560" y="28" width="235" height="44" rx="10" fill="#13294b"/>
+          <text x="677" y="56" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">3. EMBED</text>
+          <text x="578" y="98" fill="#1a202c" font-size="13" font-weight="bold">Evaluate &amp; Adopt (or Stop)</text>
+          <text x="578" y="122" fill="#475569" font-size="12">• Independent evaluation</text>
+          <text x="578" y="144" fill="#475569" font-size="12">• Cleared national blueprints</text>
+          <text x="578" y="166" fill="#475569" font-size="12">• Force-to-force adaptation</text>
+          <text x="578" y="188" fill="#475569" font-size="12">• Evidence-based stop decisions</text>
+          <text x="578" y="220" fill="#007a87" font-size="11" font-weight="bold">Output: Reusable operational value</text>
+
+          <!-- Foundation Band -->
+          <rect x="24" y="268" width="771" height="86" rx="10" fill="#e6f5f6" stroke="#007a87" stroke-width="2"/>
+          <text x="410" y="300" text-anchor="middle" fill="#0b1d3a" font-weight="bold" font-size="15">THE S&amp;T PROFESSION &amp; POLICE SCIENCE AND TECHNOLOGY ACADEMY</text>
+          <text x="410" y="324" text-anchor="middle" fill="#1a202c" font-size="12.5">Supporting the entire journey: skills, standards, communities of practice, and professional development across every stage.</text>
+          <text x="410" y="343" text-anchor="middle" fill="#007a87" font-size="11" font-weight="bold">Foundation layer — continuous capability building, not a final step</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Editor / RSIM Workflow & Standalone HTML Export Drawer -->
+  <div id="editor-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-navy-900/60" onclick="closeEditorDrawer()"></div>
+  <aside id="editor-drawer" class="hidden fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-white shadow-2xl border-l border-bordergrey flex flex-col" aria-label="Editor and HTML Export Panel">
+    <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+      <div>
+        <h2 class="text-base sm:text-lg font-bold">Editor, RSIM Workflow &amp; Standalone HTML Export</h2>
+        <p class="text-xs text-slate-300">Draft content for review without editing the live site, or export standalone HTML5 pages.</p>
+      </div>
+      <button type="button" onclick="closeEditorDrawer()" class="p-2 rounded hover:bg-navy-700 text-white" aria-label="Close Editor Drawer">✕</button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="flex border-b border-bordergrey bg-surface text-xs sm:text-sm font-semibold">
+      <button type="button" id="tab-btn-submit" onclick="switchEditorTab('submit')" class="flex-1 py-3 px-4 border-b-2 border-teal-600 text-navy-900 bg-white">
+        1. Add / Edit Content
+      </button>
+      <button type="button" id="tab-btn-queue" onclick="switchEditorTab('queue')" class="flex-1 py-3 px-4 border-b-2 border-transparent text-slate-600 hover:text-navy-900">
+        2. Review Queue (<span id="queue-count-tab">0</span>)
+      </button>
+      <button type="button" id="tab-btn-export" onclick="switchEditorTab('export')" class="flex-1 py-3 px-4 border-b-2 border-transparent text-slate-600 hover:text-navy-900">
+        3. Export Standalone HTML
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div id="editor-drawer-body" class="flex-1 overflow-y-auto p-6 custom-scroll">
+      <!-- Tab 1: Add / Edit Content -->
+      <div id="editor-tab-submit" class="space-y-5">
+        <div class="bg-teal-50 border border-teal-600/30 rounded-lg p-3.5 text-xs text-navy-900">
+          <strong>RSIM Submission Workflow:</strong> Submitting this form queues your change in the <em>Pending Review Queue</em> rather than altering the live public site immediately. A designated approver can review and publish it to the preview.
+        </div>
+
+        <form id="rsim-content-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ed-type" class="block text-xs font-bold text-navy-900 mb-1">Content Type</label>
+              <select id="ed-type" onchange="toggleBlueprintFields()" class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm bg-white">
+                <option value="case">Case Study / Blueprint</option>
+                <option value="event">Event</option>
+                <option value="resource">Resource &amp; Insight</option>
+                <option value="news">News &amp; Update</option>
+                <option value="challenge">Policing Challenge</option>
+              </select>
+            </div>
+            <div>
+              <label for="ed-theme" class="block text-xs font-bold text-navy-900 mb-1">Theme / Topic</label>
+              <select id="ed-theme" class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm bg-white">
+                <option value="Investigations & Digital Evidence">Investigations &amp; Digital Evidence</option>
+                <option value="Forensics">Forensics</option>
+                <option value="AI & Data">AI &amp; Data</option>
+                <option value="Public Contact & Vulnerability">Public Contact &amp; Vulnerability</option>
+                <option value="Emerging Technology Threats">Emerging Technology Threats</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="ed-title" class="block text-xs font-bold text-navy-900 mb-1">Title *</label>
+            <input id="ed-title" type="text" required placeholder="e.g. Regional Digital Forensics Triage Pilot" class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label for="ed-summary" class="block text-xs font-bold text-navy-900 mb-1">Public Summary (Cleared, non-sensitive) *</label>
+            <textarea id="ed-summary" rows="3" required placeholder="Describe the problem, what was tested, or what visitors can learn..." class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ed-region" class="block text-xs font-bold text-navy-900 mb-1">Region / Scope</label>
+              <select id="ed-region" class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm bg-white">
+                <option value="National">National</option>
+                <option value="East Midlands">East Midlands</option>
+                <option value="West Midlands">West Midlands</option>
+                <option value="North West">North West</option>
+                <option value="North East">North East</option>
+                <option value="Yorkshire & the Humber">Yorkshire &amp; the Humber</option>
+                <option value="Eastern">Eastern</option>
+                <option value="South East">South East</option>
+                <option value="South West">South West</option>
+                <option value="London">London</option>
+                <option value="Wales">Wales</option>
+              </select>
+            </div>
+            <div>
+              <label for="ed-stage" class="block text-xs font-bold text-navy-900 mb-1">Project Stage / Date</label>
+              <select id="ed-stage" class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm bg-white">
+                <option value="Funded">Funded — In testing</option>
+                <option value="Evaluated">Evaluation findings published</option>
+                <option value="Blueprint published">Blueprint published — Ready to adapt</option>
+                <option value="Adopted elsewhere">Adopted elsewhere</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Blueprint Readiness Fields (shown for Case Study / Blueprint) -->
+          <div id="blueprint-governance-box" class="bg-surface border border-bordergrey rounded-lg p-4 space-y-3">
+            <div class="text-xs font-bold text-navy-900 uppercase tracking-wide">Blueprint Readiness &amp; Verification</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label for="ed-val" class="block font-semibold text-slate-700 mb-1">Project Validation</label>
+                <select id="ed-val" class="w-full rounded border border-bordergrey px-2 py-1.5 bg-white">
+                  <option value="Validated by project team">Validated by project team</option>
+                  <option value="In progress">In progress</option>
+                  <option value="Pending verification">Pending verification</option>
+                </select>
+              </div>
+              <div>
+                <label for="ed-clear" class="block font-semibold text-slate-700 mb-1">Publication Clearance</label>
+                <select id="ed-clear" class="w-full rounded border border-bordergrey px-2 py-1.5 bg-white">
+                  <option value="Cleared for public summary">Cleared for public summary</option>
+                  <option value="Subject to clearance">Subject to clearance</option>
+                  <option value="Restricted — Authorised access only">Restricted — Authorised only</option>
+                </select>
+              </div>
+              <div>
+                <label for="ed-adopt" class="block font-semibold text-slate-700 mb-1">External Adoption</label>
+                <select id="ed-adopt" class="w-full rounded border border-bordergrey px-2 py-1.5 bg-white">
+                  <option value="Not yet adopted elsewhere">Not yet adopted elsewhere</option>
+                  <option value="Adapted by 1+ other forces">Adapted by 1+ other forces</option>
+                  <option value="Adopted nationally">Adopted nationally</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Governance Metadata -->
+          <div class="bg-surface border border-bordergrey rounded-lg p-4 space-y-3">
+            <div class="text-xs font-bold text-navy-900 uppercase tracking-wide">Governance &amp; Publication Control</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label for="ed-owner" class="block font-semibold text-slate-700 mb-1">Content Owner *</label>
+                <input id="ed-owner" type="text" required value="East Midlands RSIM" class="w-full rounded border border-bordergrey px-2.5 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label for="ed-review-date" class="block font-semibold text-slate-700 mb-1">Next Review Date *</label>
+                <input id="ed-review-date" type="date" required value="2027-06-01" class="w-full rounded border border-bordergrey px-2.5 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label for="ed-pub-status" class="block font-semibold text-slate-700 mb-1">Publication Status</label>
+                <select id="ed-pub-status" class="w-full rounded border border-bordergrey px-2 py-1.5 bg-white">
+                  <option value="Draft — Pending Review">Draft — Pending Review</option>
+                  <option value="Cleared for Public Site">Cleared for Public Site</option>
+                  <option value="Internal Only">Internal Only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button type="reset" class="px-4 py-2 rounded-lg border border-bordergrey text-sm font-medium text-slate-700 hover:bg-surface">Clear Form</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition">
+              Submit Change for Review
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Pending Review Queue -->
+      <div id="editor-tab-queue" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">Pending Review Queue</h3>
+            <p class="text-xs text-slate-600">Changes submitted by RSIMs await publication approval before appearing on the public preview or exported HTML.</p>
+          </div>
+          <button type="button" onclick="exportReviewQueueJSON()" class="px-3 py-1.5 rounded border border-bordergrey bg-surface hover:bg-slate-200 text-xs font-semibold text-navy-900">
+            Export Review JSON
+          </button>
+        </div>
+        <div id="review-queue-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Tab 3: Export Standalone HTML Pages -->
+      <div id="editor-tab-export" class="hidden space-y-5">
+        <div class="bg-navy-100 border border-navy-900/15 rounded-lg p-4 text-xs text-navy-900 space-y-1.5">
+          <div class="font-bold text-sm">Standalone HTML5 Page Generator</div>
+          <p>Download any page below as a complete, self-contained <code class="bg-white px-1 py-0.5 rounded border border-bordergrey">.html</code> file with embedded <code class="bg-white px-1 py-0.5 rounded border border-bordergrey">science.police.uk</code> CSS, zero external framework dependencies, relative cross-page links, and <code class="bg-white px-1 py-0.5 rounded border border-bordergrey">&lt;!-- EDITABLE SECTION --&gt;</code> markers for direct editing in VS Code, Dreamweaver, or a CMS.</p>
+        </div>
+
+        <div class="space-y-2.5" id="export-buttons-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="border-t border-bordergrey pt-5 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Content Bundle (Save &amp; Reload Edits)</h4>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="downloadContentBundle()" class="px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+              Download All Pages (JSON Content Bundle)
+            </button>
+            <label class="px-4 py-2 rounded-lg border border-bordergrey bg-surface hover:bg-slate-200 text-navy-900 text-xs font-semibold cursor-pointer transition">
+              Load JSON Bundle
+              <input type="file" accept=".json" onchange="importContentBundle(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. STRUCTURED APPLICATION DATA (Used for Live Prototype & HTML Exports)
+    // =========================================================================
+    const PROBLEM_BOOK_URL = "https://www.npcc.police.uk/SysSiteAssets/media/downloads/publications/publications-log/ddat/2025/251022-npcc-policing-problem-book-2025.pdf?_t_id=E0SQBGGBvquMixIzRDLHgQ%3d%3d&_t_uuid=ieAJrVxiSHefqmmhE95wWQ&_t_q=problem+&_t_tags=siteid%3a3130f8ed-b1e8-4a26-ad29-148e2941a2bd%2clanguage%3aen%2candquerymatch&_t_hit.id=Cds_Soh_Web_Models_Media_GenericMedia/_aa04d898-c919-4c59-bec2-8e55bb19167b_en-GB&_t_hit.pos=1";
+
+    let appData = {
+      regions: [
+        {
+          id: "east-midlands",
+          name: "East Midlands",
+          forces: ["Leicestershire Police", "Derbyshire Constabulary", "Lincolnshire Police", "Northamptonshire Police", "Nottinghamshire Police"],
+          contactRoute: "eastmidlands.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "We help East Midlands force teams articulate operational problems, connect with P-ACE academic researchers, scope Police STAR or Test & Learn bids, and translate proven local practice into reusable national blueprints.",
+          priorities: [
+            "Digital evidence capture, triage, and investigative workflow efficiency",
+            "Cross-partner data sharing for public space safety and vulnerability",
+            "Evaluative evidence standards and force-to-force blueprint adaptation"
+          ],
+          projects: [
+            { title: "Rapid Digital Device Triage Pilot", stage: "Funded — In testing" },
+            { title: "Safer Parks Dashboard (Partner Evaluation)", stage: "Evaluation findings published" },
+            { title: "Operation Yardbird (Prototype Blueprint)", stage: "Blueprint published — Subject to clearance" }
+          ],
+          partners: ["East Midlands Policing Academic Collaboration (EMPAC)", "P-ACE Network Universities", "Regional Organised Crime Unit (EMSOU)"],
+          events: ["East Midlands S&T Showcase & Evidence Exchange — 18 Feb 2027"],
+          governance: { owner: "East Midlands RSIM Lead", lastReviewed: "2026-11-15", nextReview: "2027-05-15", status: "Cleared for Public Site" }
+        },
+        {
+          id: "west-midlands",
+          name: "West Midlands",
+          forces: ["West Midlands Police", "Staffordshire Police", "Warwickshire Police", "West Mercia Police"],
+          contactRoute: "westmidlands.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Supporting West Midlands forces with challenge scoping, forensic innovation trials, and connecting operational leads with regional universities and industry.",
+          priorities: ["Forensic triage and rapid turnaround", "Responsible AI governance in investigations", "Public contact demand management"],
+          projects: [{ title: "Frontline Forensic Swab Triage Evaluation", stage: "Evaluation findings published" }],
+          partners: ["West Midlands Academic Partners", "Regional Forensic Services"],
+          events: ["West Midlands Innovation & Industry Briefing — 11 Mar 2027"],
+          governance: { owner: "West Midlands RSIM Lead", lastReviewed: "2026-11-10", nextReview: "2027-05-10", status: "Cleared for Public Site" }
+        },
+        {
+          id: "north-west",
+          name: "North West",
+          forces: ["Greater Manchester Police", "Merseyside Police", "Lancashire Constabulary", "Cheshire Constabulary", "Cumbria Constabulary"],
+          contactRoute: "northwest.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Facilitating cross-force pilots, connecting investigators with academic data science centres, and supporting regional adoption of evaluated tools.",
+          priorities: ["Complex digital investigations", "Vulnerability identification in contact centres", "Emerging transport and tech threats"],
+          projects: [{ title: "Multi-Force Digital Evidence Workflow Review", stage: "Funded — In testing" }],
+          partners: ["N8 Policing Research Partnership", "North West Regional Organised Crime Unit"],
+          events: ["North West Policing Research Forum — 25 Mar 2027"],
+          governance: { owner: "North West RSIM Lead", lastReviewed: "2026-11-01", nextReview: "2027-05-01", status: "Cleared for Public Site" }
+        },
+        {
+          id: "north-east",
+          name: "North East",
+          forces: ["Northumbria Police", "Durham Constabulary", "Cleveland Police"],
+          contactRoute: "northeast.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Connecting North East forces with national funding programmes, regional academic expertise, and shared evaluation frameworks.",
+          priorities: ["Rural and coastal connectivity", "Digital forensics capacity", "Early intervention data analytics"],
+          projects: [{ title: "Rural Incident Response Connectivity Trial", stage: "Adopted elsewhere" }],
+          partners: ["North East Universities Policing Network", "NERSOU"],
+          events: ["North East Evidence & Evaluation Workshop — 08 Apr 2027"],
+          governance: { owner: "North East RSIM Lead", lastReviewed: "2026-10-28", nextReview: "2027-04-28", status: "Cleared for Public Site" }
+        },
+        {
+          id: "yorkshire-humber",
+          name: "Yorkshire & the Humber",
+          forces: ["West Yorkshire Police", "South Yorkshire Police", "North Yorkshire Police", "Humberside Police"],
+          contactRoute: "yorkshirehumber.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Helping forces turn operational challenges into funded research projects and supporting regional adoption of national blueprints.",
+          priorities: ["Forensic science capacity", "Public space safety analytics", "AI-assisted disclosure review"],
+          projects: [{ title: "Safer Parks Dashboard (Multi-Partner Pilot)", stage: "Evaluation findings published" }],
+          partners: ["N8 Policing Research Partnership", "Yorkshire & Humber Regional Scientific Support"],
+          events: ["Yorkshire & Humber S&T Practitioner Day — 22 Apr 2027"],
+          governance: { owner: "Yorkshire & Humber RSIM Lead", lastReviewed: "2026-11-12", nextReview: "2027-05-12", status: "Cleared for Public Site" }
+        },
+        {
+          id: "eastern",
+          name: "Eastern",
+          forces: ["Bedfordshire Police", "Cambridgeshire Constabulary", "Essex Police", "Hertfordshire Constabulary", "Norfolk Constabulary", "Suffolk Constabulary"],
+          contactRoute: "eastern.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Coordinating seven-force innovation priorities, supporting Police STAR bids, and linking forces with Eastern region research centres.",
+          priorities: ["Digital public contact", "Cyber-enabled fraud evidence capture", "Cross-border operational data sharing"],
+          projects: [{ title: "Automated Vulnerability Flagging Research", stage: "Funded — In testing" }],
+          partners: ["Eastern Region Innovation Network", "Anglia & Cambridge Academic Partners"],
+          events: ["Eastern Region S&T Collaboration Day — 06 May 2027"],
+          governance: { owner: "Eastern RSIM Lead", lastReviewed: "2026-11-05", nextReview: "2027-05-05", status: "Cleared for Public Site" }
+        },
+        {
+          id: "south-east",
+          name: "South East",
+          forces: ["Thames Valley Police", "Hampshire & Isle of Wight Constabulary", "Kent Police", "Surrey Police", "Sussex Police"],
+          contactRoute: "southeast.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Supporting South East forces to test emerging technologies safely, evaluate impact, and share validated blueprints nationally.",
+          priorities: ["Digital evidence review at scale", "Border and transport corridor tech threats", "Forensic digital imaging"],
+          projects: [{ title: "Digital Witness Media Intake Evaluation", stage: "Blueprint published — Ready to adapt" }],
+          partners: ["South East P-ACE Collaborators", "SEROCU"],
+          events: ["South East Policing Science Symposium — 19 May 2027"],
+          governance: { owner: "South East RSIM Lead", lastReviewed: "2026-11-18", nextReview: "2027-05-18", status: "Cleared for Public Site" }
+        },
+        {
+          id: "south-west",
+          name: "South West",
+          forces: ["Avon and Somerset Police", "Devon & Cornwall Police", "Dorset Police", "Gloucestershire Constabulary", "Wiltshire Police"],
+          contactRoute: "southwest.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Helping South West forces scope operational challenges, access academic evaluation support, and adapt national blueprints to rural and urban contexts.",
+          priorities: ["Rural crime technology", "Digital forensics backlog reduction", "Responsible data analytics"],
+          projects: [{ title: "Mobile Field Triage Evaluation", stage: "Evaluation findings published" }],
+          partners: ["South West Academic Policing Network", "SWROCU"],
+          events: ["South West Innovation & Evidence Exchange — 03 Jun 2027"],
+          governance: { owner: "South West RSIM Lead", lastReviewed: "2026-11-02", nextReview: "2027-05-02", status: "Cleared for Public Site" }
+        },
+        {
+          id: "london",
+          name: "London",
+          forces: ["Metropolitan Police Service", "City of London Police"],
+          contactRoute: "london.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Connecting London policing teams with national S&T programmes, academic centres, and industry challenge routes.",
+          priorities: ["High-volume digital evidence processing", "Economic and cyber crime analytics", "Countering illicit e-bikes and covert trackers"],
+          projects: [{ title: "High-Volume Digital Exhibit Triage Study", stage: "Funded — In testing" }],
+          partners: ["London P-ACE Academic Partners", "National Economic Crime Centre Links"],
+          events: ["London Policing Science & Innovation Forum — 15 Jun 2027"],
+          governance: { owner: "London RSIM Lead", lastReviewed: "2026-11-20", nextReview: "2027-05-20", status: "Cleared for Public Site" }
+        },
+        {
+          id: "wales",
+          name: "Wales",
+          forces: ["South Wales Police", "North Wales Police", "Gwent Police", "Dyfed-Powys Police"],
+          contactRoute: "wales.rsim@science.police.uk (Approved regional enquiry inbox)",
+          howWeHelp: "Coordinating all-Wales policing research priorities, bilingual public-facing evidence summaries, and UK-wide blueprint sharing.",
+          priorities: ["Bilingual digital public contact", "Forensic capacity and standards", "Public health and vulnerability data partnerships"],
+          projects: [{ title: "All-Wales Vulnerability Data Linkage Review", stage: "Evaluation findings published" }],
+          partners: ["Wales Policing Academic Collaboration", "Tarian ROCU"],
+          events: ["All-Wales Policing Science Conference — 29 Jun 2027"],
+          governance: { owner: "Wales RSIM Lead", lastReviewed: "2026-11-14", nextReview: "2027-05-14", status: "Cleared for Public Site" }
+        }
+      ],
+
+      challenges: [
+        {
+          id: "digital-evidence",
+          title: "Improving the capture and analysis of digital evidence",
+          theme: "Investigations & Digital Evidence",
+          featured: true,
+          summary: "Addressing the growing volume, complexity, encryption, and multi-device nature of digital exhibits creating investigative backlogs and delays for victims.",
+          problem: "Almost every modern investigation involves digital material—from mobile handsets and cloud accounts to vehicle infotainment and IoT devices. The sheer volume of data, rapid changes in operating system encryption, and multi-device ecosystems create significant bottlenecks in lawful capture, extraction, and proportionate review.",
+          whoItAffects: "Frontline response officers, Digital Forensic Units (DFUs), investigating officers, the Crown Prosecution Service (CPS), and victims awaiting timely justice outcomes.",
+          whatBetterLooksLike: "Proportionate, lawful, and faster capture and triage at the right point in the investigation; interoperable tools that reduce manual re-handling; clear evidential standards; and measurable reductions in turnaround times without compromising judicial integrity.",
+          whatIsKnown: "Existing digital forensics standards (including ISO/IEC 17025 and Forensic Science Regulator Codes) set a strict quality baseline. Operational reviews consistently show that bottlenecks occur both at initial device extraction and during downstream investigator review and disclosure.",
+          whereCollaborationHelps: "Academic research into explainable, auditable triage and automated prioritisation; industry work on open data formats and interoperability; and cross-force evaluation of frontline kiosk and triage workflows.",
+          aris: ["ARI 1: Digital Forensics & Investigative Capacity", "ARI 4: Data Analytics, AI & Decision Support"],
+          governance: { owner: "OPCSA Digital & Investigations Lead", lastReviewed: "2026-11-18", nextReview: "2027-05-18", status: "Cleared for Public Site" }
+        },
+        {
+          id: "responsible-ai",
+          title: "Responsible AI and data analytics for complex investigations",
+          theme: "AI & Data",
+          featured: false,
+          summary: "Developing transparent, auditable, and proportionate AI-assisted tools to help investigators navigate large, unstructured case files while maintaining public trust.",
+          problem: "Complex investigations generate vast volumes of unstructured text, audio, and imagery. Forces need reliable ways to surface relevant links while ensuring strict adherence to ethics, data protection, and evidential explainability.",
+          whoItAffects: "Major crime teams, disclosure officers, data ethics panels, and the public.",
+          whatBetterLooksLike: "Validated, human-in-the-loop analytical tools with clear audit trails, bias testing, and nationally agreed assurance frameworks.",
+          whatIsKnown: "Early pilots show promise in document summarisation and entity extraction, but operational deployment requires robust assurance against hallucination and clear disclosure rules.",
+          whereCollaborationHelps: "Joint academic-policing evaluation of explainability methods, red-teaming, and standardised assurance benchmarks.",
+          aris: ["ARI 4: Data Analytics, AI & Decision Support"],
+          governance: { owner: "OPCSA AI & Data Theme Lead", lastReviewed: "2026-11-10", nextReview: "2027-05-10", status: "Cleared for Public Site" }
+        },
+        {
+          id: "forensic-triage",
+          title: "Forensic science capacity and rapid frontline triage",
+          theme: "Forensics",
+          featured: false,
+          summary: "Improving turnaround times and evidential quality through validated rapid screening and streamlined laboratory-to-scene workflows.",
+          problem: "Traditional forensic pathways can experience queues for high-demand exhibit types, delaying early investigative decisions and charging timelines.",
+          whoItAffects: "Crime Scene Investigators, Forensic Services Managers, custody teams, and investigators.",
+          whatBetterLooksLike: "Validated, compliant rapid triage tools that accurately prioritise high-value exhibits while maintaining full chain-of-custody and Forensic Science Regulator compliance.",
+          whatIsKnown: "Point-of-care and rapid DNA/chemical screening technologies are maturing, but require rigorous validation in operational policing environments.",
+          whereCollaborationHelps: "Validation studies with accredited academic labs and cross-force operational trials.",
+          aris: ["ARI 2: Forensic Science Capability & Standards"],
+          governance: { owner: "OPCSA Forensics Lead", lastReviewed: "2026-11-04", nextReview: "2027-05-04", status: "Cleared for Public Site" }
+        },
+        {
+          id: "digital-public-contact",
+          title: "Improving digital public contact and identifying vulnerability",
+          theme: "Public Contact & Vulnerability",
+          featured: false,
+          summary: "Ensuring online reporting, live chat, and digital contact channels accurately identify hidden risk and vulnerability at the first point of contact.",
+          problem: "As more members of the public report crime and seek help via digital channels, forces must ensure subtle indicators of vulnerability or escalating risk are not missed compared to voice calls.",
+          whoItAffects: "Force Control Rooms, vulnerability hubs, frontline responders, and members of the public seeking urgent help.",
+          whatBetterLooksLike: "Accessible, inclusive digital contact journeys supported by evidence-based triage frameworks that route vulnerable callers rapidly to the right support.",
+          whatIsKnown: "Behavioural and linguistic cues differ between written digital reports and telephone calls; structured prompts improve risk identification.",
+          whereCollaborationHelps: "User-centred design research, linguistics/NLP evaluation, and third-sector partnership on accessibility.",
+          aris: ["ARI 3: Public Contact, Trust & Vulnerability"],
+          governance: { owner: "OPCSA Public Contact Lead", lastReviewed: "2026-10-29", nextReview: "2027-04-29", status: "Cleared for Public Site" }
+        },
+        {
+          id: "emerging-tech-threats",
+          title: "Countering emerging technology threats (e.g. illicit e-bikes and covert tracking devices)",
+          theme: "Emerging Technology Threats",
+          featured: false,
+          summary: "Developing lawful, proportionate, and safe operational responses to fast-evolving consumer technologies exploited for offending.",
+          problem: "Modified high-powered electric bikes used in urban offending and low-cost covert Bluetooth/GPS trackers used in stalking and vehicle theft present new tactical and evidential challenges.",
+          whoItAffects: "Neighbourhood policing teams, roads policing, domestic abuse and stalking units, and local communities.",
+          whatBetterLooksLike: "Safe, evaluated tactical options, rapid device identification guidance, and strong industry collaboration on security-by-design.",
+          whatIsKnown: "Forces are trialling a range of technical and partnership approaches, but need shared evaluation to understand what works safely and proportionately.",
+          whereCollaborationHelps: "Engineering and RF detection research, industry standards engagement, and multi-force tactical evaluation.",
+          aris: ["ARI 5: Emerging Threats & Future Policing"],
+          governance: { owner: "OPCSA Emerging Threats Lead", lastReviewed: "2026-11-12", nextReview: "2027-05-12", status: "Cleared for Public Site" }
+        }
+      ],
+
+      caseStudies: [
+        {
+          id: "safer-parks",
+          title: "Safer Parks Dashboard",
+          theme: "AI & Data",
+          region: "Yorkshire & the Humber",
+          stage: "Evaluated",
+          stageLabel: "Stage: Evaluation findings published",
+          summary: "A cross-sector data tool bringing together local authority, community, and policing datasets to support joint safety analysis and park planning.",
+          problem: "Local environmental data (lighting, sightlines, maintenance), footfall patterns, and policing incident records were held in separate systems, making it difficult for police and local authorities to build a shared picture of park safety concerns.",
+          whatWasTried: "A cross-sector partnership developed a shared analytical dashboard combining anonymised incident records, local authority environmental indicators, and community perception survey data.",
+          whatChanged: "Partners reported improved shared situational awareness, faster joint problem-solving meetings, and clearer prioritisation of environmental audits and community engagement.",
+          evidenceLimits: "Important: The evaluation shows that the dashboard supports collaborative analysis and joint planning conversations. It does NOT by itself demonstrate a causal reduction in crime or harm, and should not be cited as proof of harm reduction.",
+          whatOthersCanReuse: "Data-sharing agreement templates, non-personal indicator definitions, governance checklists, and lessons on aligning police and local authority geographies.",
+          blueprintLink: "Safer Parks Partner Data Schema & Lessons Pack (Public Summary Available)",
+          accessStatus: "Public summary cleared; technical code repository accessible to authorised public-sector partners.",
+          readiness: {
+            validation: "Validated by project team & academic partner",
+            clearance: "Cleared for public summary",
+            adoption: "Adapted by 2 partner local authorities"
+          },
+          governance: { owner: "OPCSA Evidence & Case Studies Lead", lastReviewed: "2026-11-16", nextReview: "2027-05-16", status: "Cleared for Public Site" }
+        },
+        {
+          id: "operation-yardbird",
+          title: "Operation Yardbird (Prototype — Subject to clearance)",
+          theme: "Investigations & Digital Evidence",
+          region: "East Midlands",
+          stage: "Blueprint published",
+          stageLabel: "Stage: Blueprint published — Ready to adapt",
+          summary: "A follow-on RSIM prototype demonstrating how the regional network helped turn existing force practice into a structured, reusable blueprint for other forces.",
+          problem: "Forces frequently develop effective operational workflows locally, but without structured documentation, validation, and governance clearance, other forces struggle to assess whether the approach is ready to adapt.",
+          whatWasTried: "Working alongside the originating force team, the regional RSIM network helped codify the existing operational practice into a standardised blueprint pack—clarifying prerequisites, legal/governance considerations, and evaluation measures. (Note: The regional network helped turn existing force practice into a blueprint; it did not originate the project.)",
+          whatChanged: "Produced a structured adoption pack enabling other forces to review resource requirements and operational fit before committing to local implementation.",
+          evidenceLimits: "Prototype notice: Underlying outcome measures are currently subject to final clearance and independent verification. Operational metrics are withheld pending formal publication approval.",
+          whatOthersCanReuse: "Standardised blueprint template, implementation readiness checklist, and governance sign-off structure.",
+          blueprintLink: "Operation Yardbird Adoption Pack (Restricted — Pending Final Clearance)",
+          accessStatus: "Restricted to authorised policing personnel via RSIM Zone / SharePoint.",
+          readiness: {
+            validation: "Project-team validation in progress",
+            clearance: "Subject to clearance & verification",
+            adoption: "Under review by 2 neighbouring forces"
+          },
+          governance: { owner: "East Midlands RSIM Lead", lastReviewed: "2026-11-22", nextReview: "2027-02-22", status: "Draft — Pending Review" }
+        },
+        {
+          id: "rapid-digital-triage",
+          title: "Rapid Digital Device Triage Pilot",
+          theme: "Investigations & Digital Evidence",
+          region: "East Midlands",
+          stage: "Funded",
+          stageLabel: "Stage: Funded — In testing",
+          summary: "Police STAR funded pilot testing proportionate frontline and custody digital triage workflows to reduce unnecessary device seizures and DFU backlogs.",
+          problem: "High volumes of mobile devices submitted to Digital Forensic Units create lengthy queues, delaying investigations and inconveniencing victims and witnesses.",
+          whatWasTried: "Testing a structured triage protocol and compliant extraction workflow in selected custody and investigation hubs, supported by academic evaluation.",
+          whatChanged: "Currently in live testing phase; interim operational metrics are being gathered to assess turnaround times and officer usability.",
+          evidenceLimits: "Project is currently in testing. No final evaluation findings or adoption recommendations are available yet.",
+          whatOthersCanReuse: "Pilot protocol overview and evaluation framework (available upon completion).",
+          blueprintLink: "Not yet published (Funded — In testing)",
+          accessStatus: "Public project summary only; operational testing data held in internal workspace.",
+          readiness: {
+            validation: "In progress (live testing)",
+            clearance: "Cleared for public summary",
+            adoption: "Not yet adopted elsewhere"
+          },
+          governance: { owner: "East Midlands RSIM Lead", lastReviewed: "2026-11-19", nextReview: "2027-05-19", status: "Cleared for Public Site" }
+        }
+      ],
+
+      fundingPolicing: [
+        {
+          name: "Police STAR Fund",
+          who: "UK police forces, PCCs, and policing bodies (working with academic/industry partners)",
+          stage: "Evolve (Testing & Prototyping)",
+          status: "Annual cycle — Next window Spring 2027",
+          deadlines: "Expected April 2027 (confirm via fund owner)",
+          linkText: "Official Police STAR Guidance (science.police.uk) ↗",
+          linkUrl: "https://science.police.uk/",
+          examples: "Rapid Digital Device Triage Pilot; Frontline Forensic Swab Evaluation"
+        },
+        {
+          name: "Test and Learn Fund",
+          who: "Police forces and regional collaborations",
+          stage: "Evolve / Embed (Rapid trials & evaluation)",
+          status: "Open for scoped regional proposals",
+          deadlines: "Rolling quarterly review panels",
+          linkText: "Official Test & Learn Guidance (OPCSA) ↗",
+          linkUrl: "https://science.police.uk/",
+          examples: "Digital Witness Media Intake Evaluation"
+        },
+        {
+          name: "Profession Fund",
+          who: "Policing S&T professionals, analysts, and forensic practitioners",
+          stage: "Foundation (Skills, standards & capability)",
+          status: "Open",
+          deadlines: "31 March 2027",
+          linkText: "Official Profession Fund Guidance (Academy) ↗",
+          linkUrl: "https://science.police.uk/",
+          examples: "Specialist data science fellowships & ISO validation training"
+        },
+        {
+          name: "Confirmed Accelerator Routes",
+          who: "Policing teams with industry/SME partners via approved national accelerators",
+          stage: "Evolve (Rapid challenge-led sprints)",
+          status: "Scheduled cohorts",
+          deadlines: "Published per challenge call",
+          linkText: "Official Accelerator Route Details ↗",
+          linkUrl: "https://science.police.uk/",
+          examples: "Countering Covert Tracking Devices Sprint"
+        }
+      ],
+
+      fundingExternal: [
+        {
+          name: "UKRI (UK Research and Innovation)",
+          who: "UK Higher Education Institutions & Research Organisations (with policing partners)",
+          stage: "Engage / Evolve (Foundational & applied research)",
+          status: "Multiple open calls",
+          deadlines: "Varies by Research Council (ESRC, EPSRC, etc.)",
+          linkText: "UKRI Funding Finder ↗",
+          linkUrl: "https://www.ukri.org/opportunity/",
+          examples: "P-ACE Academic Centre collaborative grants"
+        },
+        {
+          name: "Innovate UK",
+          who: "UK-registered businesses, SMEs, and research-industry consortia",
+          stage: "Evolve (Commercialisation & R&D)",
+          status: "Open competitions",
+          deadlines: "Varies by competition",
+          linkText: "Innovate UK Innovation Funding Service ↗",
+          linkUrl: "https://apply-for-innovation-funding.service.gov.uk/",
+          examples: "AI-assisted digital forensics & secure communications R&D"
+        },
+        {
+          name: "Horizon Europe",
+          who: "International consortia including UK universities, industry, and law enforcement",
+          stage: "Evolve / Embed (Large-scale collaborative R&I)",
+          status: "2026–2027 Work Programme Active",
+          deadlines: "Cluster 3 (Civil Security for Society) annual calls",
+          linkText: "Horizon Europe Funding & Tenders Portal ↗",
+          linkUrl: "https://ec.europa.eu/info/funding-tenders/",
+          examples: "Cross-border cyber-forensics & disaster resilience tools"
+        }
+      ],
+
+      events: [
+        {
+          id: "evt-1",
+          title: "Security & Policing 2027 — OPCSA & Regional S&T Showcase",
+          date: "2027-03-16",
+          dateLabel: "16–18 March 2027",
+          location: "Farnborough / Hybrid Briefing",
+          theme: "Investigations & Digital Evidence",
+          region: "National",
+          summary: "Meet Regional Science and Innovation Managers, explore the NPCC Policing Problem Book 2025, and see evaluated projects in practice.",
+          governance: { owner: "OPCSA Events Team", nextReview: "2027-03-01", status: "Cleared for Public Site" }
+        },
+        {
+          id: "evt-2",
+          title: "East Midlands S&T Showcase & Evidence Exchange",
+          date: "2027-02-18",
+          dateLabel: "18 February 2027",
+          location: "Leicestershire (Regional Hub)",
+          theme: "AI & Data",
+          region: "East Midlands",
+          summary: "Regional workshop bringing together East Midlands forces, EMPAC researchers, and local partners to discuss digital evidence and data sharing.",
+          governance: { owner: "East Midlands RSIM Lead", nextReview: "2027-02-01", status: "Cleared for Public Site" }
+        },
+        {
+          id: "evt-3",
+          title: "Forensic Science Rapid Triage & Standards Webinar",
+          date: "2027-04-08",
+          dateLabel: "8 April 2027",
+          location: "Online (MS Teams)",
+          theme: "Forensics",
+          region: "National",
+          summary: "Sharing lessons from recent Police STAR forensic validation pilots and ISO compliance pathways.",
+          governance: { owner: "OPCSA Forensics Lead", nextReview: "2027-03-25", status: "Cleared for Public Site" }
+        }
+      ],
+
+      resources: [
+        {
+          id: "res-1",
+          title: "NPCC Policing Problem Book 2025 (Public Edition)",
+          theme: "Investigations & Digital Evidence",
+          type: "Official Publication (PDF)",
+          summary: "The national public statement of policing's priority science, technology, and operational challenges for researchers and industry.",
+          url: PROBLEM_BOOK_URL,
+          governance: { owner: "NPCC / OPCSA", nextReview: "2027-10-01", status: "Cleared for Public Site" }
+        },
+        {
+          id: "res-2",
+          title: "Areas of Research Interest (ARIs) for Policing",
+          theme: "AI & Data",
+          type: "Research Guide",
+          summary: "Priority long-term research questions where academic partnerships and UKRI/P-ACE collaboration can build policing's evidence base.",
+          url: "https://science.police.uk/",
+          governance: { owner: "OPCSA Research Team", nextReview: "2027-06-01", status: "Cleared for Public Site" }
+        },
+        {
+          id: "res-3",
+          title: "RSIM Network Overview & How to Work With Us",
+          theme: "Forensics",
+          type: "Guidance Note",
+          summary: "Plain-English guide explaining what Regional Science and Innovation Managers do and how forces and partners can engage.",
+          url: "#regional",
+          governance: { owner: "RSIM National Coordinator", nextReview: "2027-05-01", status: "Cleared for Public Site" }
+        }
+      ],
+
+      news: [
+        {
+          id: "news-1",
+          title: "Policing Research & Innovation Hub Prototype Enters Stakeholder Testing",
+          date: "December 2026",
+          theme: "Investigations & Digital Evidence",
+          summary: "Testing new visitor journeys for force colleagues, researchers, and partners across regional contacts, policing challenges, and blueprints.",
+          governance: { owner: "OPCSA Digital Team", nextReview: "2027-03-01", status: "Cleared for Public Site" }
+        },
+        {
+          id: "news-2",
+          title: "Police STAR Fund 2027 Planning Window Announced",
+          date: "November 2026",
+          theme: "AI & Data",
+          summary: "Forces and academic partners are encouraged to contact their regional RSIM early to scope challenge-aligned proposals.",
+          governance: { owner: "OPCSA Funding Team", nextReview: "2027-04-01", status: "Cleared for Public Site" }
+        }
+      ]
+    };
+
+    // Review Queue for RSIM submissions
+    let reviewQueue = [];
+
+    // Navigation & UI State
+    let currentPage = "hub";
+    let selectedRegionId = "east-midlands";
+    let selectedChallengeId = "digital-evidence";
+    let selectedCaseId = "safer-parks";
+    let activeThemeFilter = "Investigations & Digital Evidence";
+    let caseFilterTheme = "All";
+    let caseFilterRegion = "All";
+    let caseFilterStage = "All";
+    let challengeTopicFilter = "All";
+    let eventThemeFilter = "All";
+
+    const HUB_PAGES = [
+      { id: "hub", label: "Hub Overview", filename: "policing-research-innovation.html" },
+      { id: "regional", label: "Regional Network", filename: "regional-network.html" },
+      { id: "challenges", label: "Policing Challenges", filename: "policing-challenges.html" },
+      { id: "cases", label: "Case Studies & Blueprints", filename: "case-studies-blueprints.html" },
+      { id: "funding", label: "Funding & Opportunities", filename: "funding-opportunities.html" },
+      { id: "work", label: "Work With Us", filename: "work-with-us.html" },
+      { id: "themes", label: "Themes, Events & Learning", filename: "themes-events-learning.html" }
+    ];
+
+    // =========================================================================
+    // 2. CORE NAVIGATION & UTILITY HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const bg = type === "success" ? "bg-teal-700 text-white" : type === "warn" ? "bg-amber-600 text-white" : "bg-navy-900 text-white";
+      el.className = `${bg} px-4 py-3 rounded-lg shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border border-white/10`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold">✕</button>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobile-menu").classList.toggle("hidden");
+    }
+    document.getElementById("mobile-menu-btn").addEventListener("click", toggleMobileMenu);
+
+    function renderSubNav() {
+      const nav = document.getElementById("hub-subnav");
+      nav.innerHTML = HUB_PAGES.map(p => {
+        const active = p.id === currentPage;
+        return `<button type="button" onclick="navigateTo('${p.id}')" class="px-3 py-1.5 rounded whitespace-nowrap transition ${
+          active ? "bg-teal-600 text-white font-semibold" : "text-slate-200 hover:bg-navy-700 hover:text-white"
+        }">${p.label}</button>`;
+      }).join("");
+    }
+
+    function navigateTo(pageId) {
+      currentPage = pageId;
+      renderSubNav();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Build flat searchable list of forces -> regions
+    function getAllForces() {
+      const list = [];
+      appData.regions.forEach(r => {
+        r.forces.forEach(f => list.push({ force: f, regionId: r.id, regionName: r.name }));
+      });
+      return list;
+    }
+
+    // Interactive England & Wales Regional SVG Map Component
+    function renderRegionalMapSVG(activeId) {
+      const regionsGeo = [
+        { id: "north-east", label: "NE", name: "North East", d: "M155,20 L200,25 L205,78 L160,82 Z", tx: 180, ty: 55 },
+        { id: "north-west", label: "NW", name: "North West", d: "M108,35 L155,20 L160,82 L152,135 L105,135 L98,85 Z", tx: 130, ty: 88 },
+        { id: "yorkshire-humber", label: "Y&H", name: "Yorkshire & Humber", d: "M160,82 L205,78 L235,125 L195,145 L152,135 Z", tx: 190, ty: 118 },
+        { id: "east-midlands", label: "EM", name: "East Midlands", d: "M152,135 L195,145 L228,170 L205,215 L158,205 L150,170 Z", tx: 185, ty: 178 },
+        { id: "west-midlands", label: "WM", name: "West Midlands", d: "M105,135 L152,135 L158,205 L112,212 L98,175 Z", tx: 128, ty: 175 },
+        { id: "wales", label: "WAL", name: "Wales", d: "M42,135 L98,135 L112,212 L88,245 L35,232 L48,185 Z", tx: 72, ty: 192 },
+        { id: "eastern", label: "EAST", name: "Eastern", d: "M205,215 L228,170 L278,182 L275,240 L218,242 Z", tx: 245, ty: 212 },
+        { id: "london", label: "LDN", name: "London", d: "M202,242 L232,242 L232,265 L202,265 Z", tx: 217, ty: 257 },
+        { id: "south-east", label: "SE", name: "South East", d: "M158,205 L205,215 L218,242 L202,242 L202,265 L232,265 L270,255 L258,295 L165,295 L150,248 Z", tx: 205, ty: 282 },
+        { id: "south-west", label: "SW", name: "South West", d: "M35,265 L112,212 L158,205 L150,248 L165,295 L88,312 L25,318 Z", tx: 100, ty: 272 }
+      ];
+
+      return `
+        <div class="bg-surface border border-bordergrey rounded-xl p-4 flex flex-col items-center">
+          <div class="text-xs font-semibold text-slate-600 mb-2 text-center">Optional regional map (select a region, or use the searchable directory)</div>
+          <svg viewBox="0 0 300 340" class="w-full max-w-[260px] h-auto" role="img" aria-label="Interactive map of England and Wales policing regions">
+            ${regionsGeo.map(g => {
+              const isActive = g.id === activeId;
+              return `
+                <g onclick="selectRegionFromFinder('${g.id}')" tabindex="0" role="button" aria-label="Select ${g.name} region" onkeydown="if(event.key==='Enter'||event.key===' '){selectRegionFromFinder('${g.id}');event.preventDefault();}">
+                  <path d="${g.d}" class="map-region ${isActive ? 'active' : ''}" fill="${isActive ? '#007a87' : '#d8e0e8'}" stroke="#ffffff" stroke-width="1.5"/>
+                  <text x="${g.tx}" y="${g.ty}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${isActive ? '#ffffff' : '#0b1d3a'}" pointer-events="none">${g.label}</text>
+                </g>
+              `;
+            }).join("")}
+          </svg>
+        </div>
+      `;
+    }
+
+    function selectRegionFromFinder(regionId, openPage = false) {
+      selectedRegionId = regionId;
+      if (openPage) {
+        navigateTo("regional");
+      } else {
+        renderPage();
+      }
+    }
+
+    function handleForceSearch(inputId, resultsId) {
+      const q = document.getElementById(inputId).value.trim().toLowerCase();
+      const box = document.getElementById(resultsId);
+      if (!q) {
+        box.innerHTML = "";
+        box.classList.add("hidden");
+        return;
+      }
+      const matches = getAllForces().filter(item =>
+        item.force.toLowerCase().includes(q) || item.regionName.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="p-3 text-xs text-slate-500">No matching force or region found. Try searching e.g. "Leicestershire" or "Wales".</div>`;
+      } else {
+        box.innerHTML = matches.map(m => `
+          <button type="button" onclick="selectRegionFromFinder('${m.regionId}'); document.getElementById('${inputId}').value='${escapeHtml(m.force)}'; document.getElementById('${resultsId}').classList.add('hidden');"
+            class="w-full text-left px-3 py-2 hover:bg-teal-50 text-xs sm:text-sm flex items-center justify-between border-b border-bordergrey last:border-0">
+            <span class="font-medium text-navy-900">${escapeHtml(m.force)}</span>
+            <span class="text-xs text-teal-700 font-semibold">${escapeHtml(m.regionName)}</span>
+          </button>
+        `).join("");
+      }
+      box.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 3. PAGE RENDERERS
+    // =========================================================================
+    function renderPage() {
+      const main = document.getElementById("main-content");
+      if (currentPage === "hub") main.innerHTML = renderHubPage();
+      else if (currentPage === "regional") main.innerHTML = renderRegionalPage();
+      else if (currentPage === "challenges") main.innerHTML = renderChallengesPage();
+      else if (currentPage === "cases") main.innerHTML = renderCasesPage();
+      else if (currentPage === "funding") main.innerHTML = renderFundingPage();
+      else if (currentPage === "work") main.innerHTML = renderWorkWithUsPage();
+      else if (currentPage === "themes") main.innerHTML = renderThemesPage();
+    }
+
+    // --- PAGE 1: HUB LANDING PAGE ---
+    function renderHubPage() {
+      const activeReg = appData.regions.find(r => r.id === selectedRegionId) || appData.regions[0];
+      const nextEvent = appData.events[0];
+      const featuredCases = [
+        appData.caseStudies.find(c => c.id === "rapid-digital-triage") || appData.caseStudies[2],
+        appData.caseStudies.find(c => c.id === "safer-parks") || appData.caseStudies[0],
+        appData.caseStudies.find(c => c.id === "operation-yardbird") || appData.caseStudies[1]
+      ].filter(Boolean);
+
+      return `
+        <!-- Hero Section (Exact Draft Copy) -->
+        <section class="bg-navy-900 text-white border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="max-w-3xl">
+              <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-500 mb-3">
+                <span>Ways to Work With Us</span>
+                <span>/</span>
+                <span>Policing Research &amp; Innovation</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-tight mb-4">
+                From policing problems to evidence that others can use
+              </h1>
+              <p class="text-lg sm:text-xl text-slate-100 font-medium mb-4 leading-relaxed">
+                Find out what policing needs to solve, what forces and partners are testing, and what others can learn from the results.
+              </p>
+              <p class="text-sm sm:text-base text-slate-300 mb-8 leading-relaxed">
+                Our regional science and innovation network helps police teams connect with researchers, industry and other partners. Whether you have a problem to solve, evidence to share or expertise to offer, start here.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="navigateTo('regional')" class="px-5 py-3 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm transition shadow-sm">
+                  Find regional support
+                </button>
+                <button type="button" onclick="navigateTo('challenges')" class="px-5 py-3 rounded-lg bg-white text-navy-900 hover:bg-slate-100 font-semibold text-sm transition shadow-sm">
+                  Explore policing challenges
+                </button>
+                <button type="button" onclick="navigateTo('cases')" class="px-5 py-3 rounded-lg bg-navy-800 hover:bg-navy-700 text-white border border-white/20 font-semibold text-sm transition">
+                  See what forces are learning
+                </button>
+                <button type="button" onclick="navigateTo('funding')" class="px-5 py-3 rounded-lg bg-navy-800 hover:bg-navy-700 text-white border border-white/20 font-semibold text-sm transition">
+                  Find funding
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: Find your regional contact (High on page) -->
+        <section class="py-12 sm:py-14 bg-white border-b border-bordergrey">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">1. Regional Support</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1">Find your regional contact</h2>
+              <p class="text-sm sm:text-base text-slate-600 mt-1 max-w-2xl">
+                Search by police force or select a region to find your Regional Science and Innovation Manager (RSIM) team, current priorities, and approved contact route.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <!-- Primary Route: Searchable Force / Region Finder -->
+              <div class="lg:col-span-8 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="relative">
+                    <label for="hub-force-search" class="block text-xs font-bold text-navy-900 mb-1.5">Search by police force</label>
+                    <input id="hub-force-search" type="text" oninput="handleForceSearch('hub-force-search','hub-force-results')" placeholder="e.g. Leicestershire, Met, South Wales..." class="w-full rounded-lg border border-bordergrey px-3.5 py-2.5 text-sm bg-white shadow-sm" autocomplete="off" />
+                    <div id="hub-force-results" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-bordergrey rounded-lg shadow-lg max-h-60 overflow-y-auto"></div>
+                  </div>
+                  <div>
+                    <label for="hub-region-select" class="block text-xs font-bold text-navy-900 mb-1.5">Or choose a region</label>
+                    <select id="hub-region-select" onchange="selectRegionFromFinder(this.value)" class="w-full rounded-lg border border-bordergrey px-3.5 py-2.5 text-sm bg-white shadow-sm">
+                      ${appData.regions.map(r => `<option value="${r.id}" ${r.id === activeReg.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Selected Region Preview Card -->
+                <div class="bg-surface border border-bordergrey rounded-xl p-6">
+                  <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+                    <div>
+                      <span class="inline-block px-2.5 py-0.5 rounded bg-navy-900 text-white text-xs font-semibold mb-1.5">Selected Region</span>
+                      <h3 class="text-xl font-bold text-navy-900">${escapeHtml(activeReg.name)} Regional Network</h3>
+                    </div>
+                    <button type="button" onclick="selectRegionFromFinder('${activeReg.id}', true)" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold transition">
+                      Open ${escapeHtml(activeReg.name)} Regional Page →
+                    </button>
+                  </div>
+                  <p class="text-sm text-slate-700 mb-4">${escapeHtml(activeReg.howWeHelp)}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm border-t border-bordergrey pt-4">
+                    <div>
+                      <div class="font-bold text-navy-900 mb-1">Forces covered</div>
+                      <p class="text-slate-600">${activeReg.forces.map(escapeHtml).join(", ")}</p>
+                    </div>
+                    <div>
+                      <div class="font-bold text-navy-900 mb-1">Approved contact route</div>
+                      <p class="text-teal-700 font-medium">${escapeHtml(activeReg.contactRoute)}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Secondary Visual Aid: SVG Map -->
+              <div class="lg:col-span-4">
+                ${renderRegionalMapSVG(activeReg.id)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: See the work in practice -->
+        <section class="py-12 sm:py-14 bg-surface border-b border-bordergrey">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">2. Evidence &amp; Adoption</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1">See the work in practice</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-1 max-w-2xl">
+                  We state project maturity clearly in words. Funded, evaluated, blueprint published, and adopted elsewhere are distinct claims.
+                </p>
+              </div>
+              <button type="button" onclick="navigateTo('cases')" class="text-sm font-semibold text-teal-700 hover:text-navy-900 underline">
+                Browse all case studies &amp; blueprints →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              ${featuredCases.map(c => `
+                <article class="bg-white border border-bordergrey rounded-xl p-6 flex flex-col justify-between shadow-sm hover:border-teal-600 transition">
+                  <div>
+                    <div class="inline-block px-2.5 py-1 rounded bg-navy-100 text-navy-900 text-xs font-bold mb-3 border border-navy-900/10">
+                      ${escapeHtml(c.stageLabel)}
+                    </div>
+                    <h3 class="text-lg font-bold text-navy-900 mb-2">${escapeHtml(c.title)}</h3>
+                    <p class="text-sm text-slate-600 mb-4">${escapeHtml(c.summary)}</p>
+                  </div>
+                  <div class="pt-4 border-t border-bordergrey flex items-center justify-between text-xs">
+                    <span class="text-slate-500 font-medium">${escapeHtml(c.region)}</span>
+                    <button type="button" onclick="selectedCaseId='${c.id}'; navigateTo('cases');" class="font-semibold text-teal-700 hover:text-navy-900">
+                      Read case study →
+                    </button>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: How the system fits together (Engage · Evolve · Embed) -->
+        <section id="system-section" class="py-12 sm:py-14 bg-white border-b border-bordergrey">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">3. The Science System</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1">How the system fits together</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-1 max-w-2xl">
+                  From defining an operational problem to testing solutions and deciding what should be adopted—or stopped.
+                </p>
+              </div>
+              <button type="button" onclick="openInfographicModal()" class="px-4 py-2 rounded-lg border border-bordergrey bg-surface hover:bg-slate-200 text-xs sm:text-sm font-semibold text-navy-900 transition">
+                View ecosystem infographic (secondary asset)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <div class="border-t-4 border-navy-900 bg-surface rounded-xl p-6 border-x border-b border-bordergrey flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-1">Stage 1</div>
+                  <h3 class="text-xl font-bold text-navy-900 mb-2">Engage</h3>
+                  <p class="text-sm text-slate-700 mb-4">
+                    Defining operational policing challenges clearly, connecting forces with the NPCC Policing Problem Book, Areas of Research Interest, and regional RSIM networks.
+                  </p>
+                </div>
+                <button type="button" onclick="navigateTo('challenges')" class="text-xs sm:text-sm font-semibold text-teal-700 hover:text-navy-900 text-left">
+                  Explore policing challenges →
+                </button>
+              </div>
+
+              <div class="border-t-4 border-teal-600 bg-surface rounded-xl p-6 border-x border-b border-bordergrey flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Stage 2</div>
+                  <h3 class="text-xl font-bold text-navy-900 mb-2">Evolve</h3>
+                  <p class="text-sm text-slate-700 mb-4">
+                    Testing ideas through academic collaboration (P-ACE), industry engagement routes, and targeted funding such as Police STAR and Test &amp; Learn.
+                  </p>
+                </div>
+                <button type="button" onclick="navigateTo('funding')" class="text-xs sm:text-sm font-semibold text-teal-700 hover:text-navy-900 text-left">
+                  View funding &amp; partner routes →
+                </button>
+              </div>
+
+              <div class="border-t-4 border-navy-800 bg-surface rounded-xl p-6 border-x border-b border-bordergrey flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-navy-800 mb-1">Stage 3</div>
+                  <h3 class="text-xl font-bold text-navy-900 mb-2">Embed</h3>
+                  <p class="text-sm text-slate-700 mb-4">
+                    Rigorous evaluation informing cleared national blueprints and force-to-force adoption—or an evidence-based decision not to proceed.
+                  </p>
+                </div>
+                <button type="button" onclick="navigateTo('cases')" class="text-xs sm:text-sm font-semibold text-teal-700 hover:text-navy-900 text-left">
+                  Browse blueprints &amp; evaluations →
+                </button>
+              </div>
+            </div>
+
+            <!-- Horizontal Foundation Band: S&T Profession & Academy -->
+            <div class="bg-teal-50 border-2 border-teal-600/40 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Supporting the Entire Journey</div>
+                <h3 class="text-lg font-bold text-navy-900">The S&amp;T Profession &amp; Police Science and Technology Academy</h3>
+                <p class="text-sm text-slate-700 mt-1 max-w-3xl">
+                  Professional standards, skills development, and communities of practice underpin Engage, Evolve, and Embed from start to finish—not as a final step.
+                </p>
+              </div>
+              <button type="button" onclick="navigateTo('themes')" class="shrink-0 px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition">
+                Visit Academy Signpost →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: What's coming up -->
+        <section class="py-12 sm:py-14 bg-surface">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">4. Highlights</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1">What’s coming up</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- Next Confirmed Event -->
+              <div class="bg-white border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Next Confirmed Event</div>
+                  <h3 class="text-base font-bold text-navy-900 mb-1">${escapeHtml(nextEvent.title)}</h3>
+                  <div class="text-xs font-semibold text-slate-500 mb-3">${escapeHtml(nextEvent.dateLabel)} · ${escapeHtml(nextEvent.location)}</div>
+                  <p class="text-sm text-slate-600 mb-4">${escapeHtml(nextEvent.summary)}</p>
+                </div>
+                <button type="button" onclick="navigateTo('themes')" class="text-xs sm:text-sm font-semibold text-teal-700 hover:text-navy-900 text-left">
+                  View full events calendar →
+                </button>
+              </div>
+
+              <!-- Verified Funding Opportunity -->
+              <div class="bg-white border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Verified Funding Opportunity</div>
+                  <h3 class="text-base font-bold text-navy-900 mb-1">Police STAR Fund (Spring 2027 Window)</h3>
+                  <div class="text-xs font-semibold text-slate-500 mb-3">Stage: Evolve · UK Police Forces &amp; Partners</div>
+                  <p class="text-sm text-slate-600 mb-4">Annual fund supporting science, technology, analysis, and research projects aligned to policing priorities.</p>
+                </div>
+                <button type="button" onclick="navigateTo('funding')" class="text-xs sm:text-sm font-semibold text-teal-700 hover:text-navy-900 text-left">
+                  Compare all funding routes →
+                </button>
+              </div>
+
+              <!-- Useful Resource -->
+              <div class="bg-white border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Useful Resource</div>
+                  <h3 class="text-base font-bold text-navy-900 mb-1">NPCC Policing Problem Book 2025</h3>
+                  <div class="text-xs font-semibold text-slate-500 mb-3">Public Edition (PDF) · National Priorities</div>
+                  <p class="text-sm text-slate-600 mb-4">Published challenges setting out where policing needs research, innovation, and cross-sector collaboration.</p>
+                </div>
+                <a href="${PROBLEM_BOOK_URL}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-semibold text-teal-700 hover:text-navy-900">
+                  Open Problem Book PDF ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- PAGE 2: REGIONAL NETWORK & PROTOTYPE REGIONAL PAGE ---
+    function renderRegionalPage() {
+      const reg = appData.regions.find(r => r.id === selectedRegionId) || appData.regions[0];
+
+      return `
+        <section class="bg-navy-900 text-white py-10 border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-xs uppercase tracking-wider text-teal-500 font-bold mb-2">Policing Research &amp; Innovation</div>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Regional Network</h1>
+            <p class="text-slate-200 max-w-3xl text-sm sm:text-base">
+              Connect with your Regional Science and Innovation Manager (RSIM) to scope operational problems, access funding, find academic or industry partners, and share learning across forces.
+            </p>
+          </div>
+        </section>
+
+        <!-- Plain-English RSIM Explainer (Before introducing other roles) -->
+        <section class="py-10 bg-surface border-b border-bordergrey">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white border border-bordergrey rounded-xl p-6 sm:p-8 shadow-sm">
+              <h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-3">What does a Regional Science and Innovation Manager (RSIM) do?</h2>
+              <p class="text-sm sm:text-base text-slate-700 mb-4 leading-relaxed">
+                An RSIM is the practical link between police forces in a region and the national science and technology system. They help operational teams turn everyday policing problems into clear challenges, connect forces with researchers and funding opportunities, and ensure that when something works well in one force, the evidence and lessons are shared so others can reuse them.
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-bordergrey text-xs sm:text-sm">
+                <div class="bg-surface p-4 rounded-lg">
+                  <div class="font-bold text-navy-900 mb-1">1. Regional RSIMs</div>
+                  <p class="text-slate-600">Your first point of contact for regional support, challenge scoping, and cross-force learning.</p>
+                </div>
+                <div class="bg-surface p-4 rounded-lg">
+                  <div class="font-bold text-navy-900 mb-1">2. Force Innovation &amp; Academic Leads</div>
+                  <p class="text-slate-600">Work alongside RSIMs inside individual forces and P-ACE universities to deliver trials and evaluations.</p>
+                </div>
+                <div class="bg-surface p-4 rounded-lg">
+                  <div class="font-bold text-navy-900 mb-1">3. National OPCSA Team</div>
+                  <p class="text-slate-600">Coordinates national funding (e.g. Police STAR), the Problem Book, and cleared national blueprints.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Force & Region Directory + Prototype Regional Template -->
+        <section class="py-10 bg-white">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <!-- Left Column: Searchable Directory & Map -->
+              <div class="lg:col-span-4 space-y-5">
+                <div class="bg-surface border border-bordergrey rounded-xl p-5 space-y-4">
+                  <h3 class="text-base font-bold text-navy-900">Find your force or region</h3>
+                  <div class="relative">
+                    <label for="reg-force-search" class="block text-xs font-semibold text-slate-700 mb-1">Search by police force</label>
+                    <input id="reg-force-search" type="text" oninput="handleForceSearch('reg-force-search','reg-force-results')" placeholder="Type a force name..." class="w-full rounded-lg border border-bordergrey px-3 py-2 text-sm bg-white" autocomplete="off" />
+                    <div id="reg-force-results" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-bordergrey rounded-lg shadow-lg max-h-60 overflow-y-auto"></div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold text-slate-700 mb-2">All Regions</div>
+                    <div class="space-y-1">
+                      ${appData.regions.map(r => `
+                        <button type="button" onclick="selectRegionFromFinder('${r.id}')" class="w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition ${
+                          r.id === reg.id ? 'bg-navy-900 text-white' : 'bg-white border border-bordergrey text-navy-900 hover:bg-teal-50'
+                        }">
+                          ${escapeHtml(r.name)}
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+                ${renderRegionalMapSVG(reg.id)}
+              </div>
+
+              <!-- Right Column: Standardised Regional Page Template -->
+              <div class="lg:col-span-8">
+                <div class="border border-bordergrey rounded-xl overflow-hidden shadow-sm">
+                  <div class="bg-navy-800 text-white px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <span class="text-xs uppercase tracking-wider text-teal-500 font-bold">Regional Profile Template</span>
+                      <h2 class="text-2xl font-bold mt-0.5">${escapeHtml(reg.name)}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-teal-600/30 border border-teal-500 text-xs font-semibold">
+                      ${reg.forces.length} Police Forces
+                    </span>
+                  </div>
+
+                  <div class="p-6 space-y-6 bg-white text-sm">
+                    <!-- Coverage -->
+                    <div>
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Coverage</h3>
+                      <div class="flex flex-wrap gap-2">
+                        ${reg.forces.map(f => `<span class="px-3 py-1 rounded-full bg-surface border border-bordergrey text-xs font-medium text-navy-900">${escapeHtml(f)}</span>`).join("")}
+                      </div>
+                    </div>
+
+                    <!-- How the regional team can help -->
+                    <div>
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1.5">How the regional team can help</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(reg.howWeHelp)}</p>
+                    </div>
+
+                    <!-- Approved contact route -->
+                    <div class="bg-teal-50 border border-teal-600/30 rounded-lg p-4">
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Approved Contact Route</h3>
+                      <p class="font-semibold text-navy-900">${escapeHtml(reg.contactRoute)}</p>
+                      <p class="text-xs text-slate-600 mt-1">Generic regional inbox — no personal contact details published. Submitting an enquiry is not a procurement or funding commitment.</p>
+                    </div>
+
+                    <!-- Current priorities -->
+                    <div>
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Current Regional Priorities</h3>
+                      <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+                        ${reg.priorities.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                      </ul>
+                    </div>
+
+                    <!-- Selected Projects -->
+                    <div>
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Selected Regional Projects</h3>
+                      <div class="space-y-2.5">
+                        ${reg.projects.map(p => `
+                          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-surface border border-bordergrey">
+                            <span class="font-semibold text-navy-900">${escapeHtml(p.title)}</span>
+                            <span class="px-2.5 py-0.5 rounded bg-navy-100 text-navy-900 text-xs font-bold">Stage: ${escapeHtml(p.stage)}</span>
+                          </div>
+                        `).join("")}
+                      </div>
+                    </div>
+
+                    <!-- Partners & Events -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+                      <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Regional Partners</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-700 text-xs sm:text-sm">
+                          ${reg.partners.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Upcoming Regional Events</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-700 text-xs sm:text-sm">
+                          ${reg.events.map(e => `<li>${escapeHtml(e)}</li>`).join("")}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <!-- Governance Footer Metadata -->
+                    <div class="border-t border-bordergrey pt-4 mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-600 bg-surface -mx-6 -mb-6 px-6 py-4">
+                      <div><span class="font-bold text-navy-900 block">Content Owner</span>${escapeHtml(reg.governance.owner)}</div>
+                      <div><span class="font-bold text-navy-900 block">Last Reviewed</span>${escapeHtml(reg.governance.lastReviewed)}</div>
+                      <div><span class="font-bold text-navy-900 block">Next Review Date</span>${escapeHtml(reg.governance.nextReview)}</div>
+                      <div><span class="font-bold text-navy-900 block">Approval Status</span><span class="text-teal-700 font-semibold">${escapeHtml(reg.governance.status)}</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- PAGE 3: POLICING CHALLENGES & PROTOTYPE CHALLENGE PAGE ---
+    function renderChallengesPage() {
+      const topics = ["All", ...new Set(appData.challenges.map(c => c.theme))];
+      const filtered = challengeTopicFilter === "All"
+        ? appData.challenges
+        : appData.challenges.filter(c => c.theme === challengeTopicFilter);
+      const activeCh = appData.challenges.find(c => c.id === selectedChallengeId) || filtered[0] || appData.challenges[0];
+
+      return `
+        <section class="bg-navy-900 text-white py-10 border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-xs uppercase tracking-wider text-teal-500 font-bold mb-2">Policing Research &amp; Innovation</div>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Policing Challenges</h1>
+            <p class="text-slate-200 max-w-3xl text-sm sm:text-base">
+              Browse approved public policing challenges drawn from the NPCC Policing Problem Book 2025 and Areas of Research Interest (ARIs).
+            </p>
+          </div>
+        </section>
+
+        <section class="py-10 bg-white">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Topic Filter Bar -->
+            <div class="flex flex-wrap items-center gap-2 mb-8">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 mr-2">Filter by topic:</span>
+              ${topics.map(t => `
+                <button type="button" onclick="challengeTopicFilter='${escapeHtml(t)}'; renderPage();" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  challengeTopicFilter === t ? 'bg-navy-900 text-white' : 'bg-surface border border-bordergrey text-navy-900 hover:bg-teal-50'
+                }">${escapeHtml(t)}</button>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <!-- Challenge List -->
+              <div class="lg:col-span-4 space-y-3">
+                ${filtered.map(ch => `
+                  <button type="button" onclick="selectedChallengeId='${ch.id}'; renderPage();" class="w-full text-left p-4 rounded-xl border transition ${
+                    ch.id === activeCh.id ? 'bg-navy-100 border-navy-900 shadow-sm' : 'bg-white border-bordergrey hover:border-teal-600'
+                  }">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-1">${escapeHtml(ch.theme)}</div>
+                    <div class="font-bold text-sm text-navy-900 mb-1">${escapeHtml(ch.title)}</div>
+                    <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(ch.summary)}</p>
+                  </button>
+                `).join("")}
+              </div>
+
+              <!-- Full Prototype Challenge Page -->
+              <div class="lg:col-span-8">
+                <article class="border border-bordergrey rounded-xl overflow-hidden shadow-sm bg-white">
+                  <div class="bg-navy-800 text-white px-6 py-5">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                      <span class="px-2.5 py-0.5 rounded bg-teal-600 text-xs font-bold">${escapeHtml(activeCh.theme)}</span>
+                      <span class="text-xs text-slate-300">Approved Public Challenge</span>
+                    </div>
+                    <h2 class="text-2xl font-bold">${escapeHtml(activeCh.title)}</h2>
+                  </div>
+
+                  <div class="p-6 space-y-6 text-sm">
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1.5">The problem</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCh.problem)}</p>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1.5">Who it affects</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCh.whoItAffects)}</p>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1.5">What better looks like</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCh.whatBetterLooksLike)}</p>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1.5">What is already known</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCh.whatIsKnown)}</p>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1.5">Where collaboration would help</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCh.whereCollaborationHelps)}</p>
+                    </div>
+
+                    <!-- Problem Book & ARIs Links -->
+                    <div class="bg-teal-50 border border-teal-600/30 rounded-xl p-5 space-y-3">
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700">Related National Publications</h3>
+                      <div class="flex flex-wrap gap-3">
+                        <a href="${PROBLEM_BOOK_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                          NPCC Policing Problem Book 2025 (PDF) ↗
+                        </a>
+                        <button type="button" onclick="navigateTo('work')" class="px-4 py-2 rounded-lg bg-white border border-navy-900/20 text-navy-900 hover:bg-slate-50 text-xs font-semibold transition">
+                          Respond to this challenge →
+                        </button>
+                      </div>
+                      <div class="text-xs text-slate-700 pt-1">
+                        <strong>Relevant Areas of Research Interest (ARIs):</strong> ${activeCh.aris.map(escapeHtml).join(" · ")}
+                      </div>
+                    </div>
+
+                    <!-- Separate Route for Authorised Users -->
+                    <div class="bg-amber-50 border border-amber-400/50 rounded-xl p-5">
+                      <div class="flex items-start gap-3">
+                        <div class="text-amber-700 font-bold text-lg leading-none">🔒</div>
+                        <div>
+                          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">Authorised Police &amp; Partner Access</h3>
+                          <p class="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                            Fuller internal technical specifications, national catalogue records, NSIB returns, and sensitive operational requirements sit in the permissioned internal workspace (<strong>RSIM Zone / SharePoint</strong>), not on this public website. Police personnel should sign in via their force credentials or contact their regional RSIM.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Governance Footer -->
+                    <div class="border-t border-bordergrey pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-600 bg-surface -mx-6 -mb-6 px-6 py-4">
+                      <div><span class="font-bold text-navy-900 block">Content Owner</span>${escapeHtml(activeCh.governance.owner)}</div>
+                      <div><span class="font-bold text-navy-900 block">Last Reviewed</span>${escapeHtml(activeCh.governance.lastReviewed)}</div>
+                      <div><span class="font-bold text-navy-900 block">Next Review Date</span>${escapeHtml(activeCh.governance.nextReview)}</div>
+                      <div><span class="font-bold text-navy-900 block">Approval Status</span><span class="text-teal-700 font-semibold">${escapeHtml(activeCh.governance.status)}</span></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- PAGE 4: CASE STUDIES & BLUEPRINTS ---
+    function renderCasesPage() {
+      const themes = ["All", ...new Set(appData.caseStudies.map(c => c.theme))];
+      const regions = ["All", ...new Set(appData.caseStudies.map(c => c.region))];
+      const stages = ["All", "Funded", "Evaluated", "Blueprint published", "Adopted elsewhere"];
+
+      const filtered = appData.caseStudies.filter(c =>
+        (caseFilterTheme === "All" || c.theme === caseFilterTheme) &&
+        (caseFilterRegion === "All" || c.region === caseFilterRegion) &&
+        (caseFilterStage === "All" || c.stage === caseFilterStage)
+      );
+      const activeCase = appData.caseStudies.find(c => c.id === selectedCaseId) || filtered[0] || appData.caseStudies[0];
+
+      return `
+        <section class="bg-navy-900 text-white py-10 border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-xs uppercase tracking-wider text-teal-500 font-bold mb-2">Policing Research &amp; Innovation</div>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Case Studies &amp; Blueprints</h1>
+            <p class="text-slate-200 max-w-3xl text-sm sm:text-base">
+              Reuse the case-study library to see what forces tried, what the evidence can and cannot tell us, and whether an approach is cleared and ready to adapt.
+            </p>
+          </div>
+        </section>
+
+        <section class="py-10 bg-white">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Filters -->
+            <div class="bg-surface border border-bordergrey rounded-xl p-4 mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Filter by Theme</label>
+                <select onchange="caseFilterTheme=this.value; renderPage();" class="w-full rounded-lg border border-bordergrey px-3 py-2 bg-white">
+                  ${themes.map(t => `<option value="${escapeHtml(t)}" ${caseFilterTheme===t?'selected':''}>${escapeHtml(t)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Filter by Region</label>
+                <select onchange="caseFilterRegion=this.value; renderPage();" class="w-full rounded-lg border border-bordergrey px-3 py-2 bg-white">
+                  ${regions.map(r => `<option value="${escapeHtml(r)}" ${caseFilterRegion===r?'selected':''}>${escapeHtml(r)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Filter by Project Stage</label>
+                <select onchange="caseFilterStage=this.value; renderPage();" class="w-full rounded-lg border border-bordergrey px-3 py-2 bg-white">
+                  ${stages.map(s => `<option value="${escapeHtml(s)}" ${caseFilterStage===s?'selected':''}>${escapeHtml(s)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <!-- Case Study Cards List -->
+              <div class="lg:col-span-4 space-y-3">
+                ${filtered.length === 0 ? `<div class="p-4 rounded-xl border border-bordergrey text-xs text-slate-600">No case studies match these filters.</div>` : filtered.map(c => `
+                  <button type="button" onclick="selectedCaseId='${c.id}'; renderPage();" class="w-full text-left p-4 rounded-xl border transition ${
+                    c.id === activeCase.id ? 'bg-navy-100 border-navy-900 shadow-sm' : 'bg-white border-bordergrey hover:border-teal-600'
+                  }">
+                    <div class="inline-block px-2 py-0.5 rounded bg-white border border-bordergrey text-[11px] font-bold text-navy-900 mb-1.5">${escapeHtml(c.stageLabel)}</div>
+                    <div class="font-bold text-sm text-navy-900 mb-1">${escapeHtml(c.title)}</div>
+                    <div class="text-xs text-slate-500">${escapeHtml(c.region)} · ${escapeHtml(c.theme)}</div>
+                  </button>
+                `).join("")}
+              </div>
+
+              <!-- Full Case Study Detail View -->
+              <div class="lg:col-span-8">
+                <article class="border border-bordergrey rounded-xl overflow-hidden shadow-sm bg-white">
+                  <div class="bg-navy-800 text-white px-6 py-5">
+                    <div class="inline-block px-2.5 py-1 rounded bg-teal-600 text-xs font-bold mb-2">${escapeHtml(activeCase.stageLabel)}</div>
+                    <h2 class="text-2xl font-bold">${escapeHtml(activeCase.title)}</h2>
+                    <div class="text-xs text-slate-300 mt-1">${escapeHtml(activeCase.region)} &nbsp;|&nbsp; Theme: ${escapeHtml(activeCase.theme)}</div>
+                  </div>
+
+                  <div class="p-6 space-y-6 text-sm">
+                    <!-- Blueprint Readiness & Governance Panel (3 distinct statuses) -->
+                    <div class="bg-surface border border-bordergrey rounded-xl p-4">
+                      <div class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-3">Blueprint Readiness &amp; Verification Status</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-white p-3 rounded-lg border border-bordergrey">
+                          <span class="font-bold text-slate-500 block mb-0.5">1. Project-Team Validation</span>
+                          <span class="font-semibold text-navy-900">${escapeHtml(activeCase.readiness.validation)}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-bordergrey">
+                          <span class="font-bold text-slate-500 block mb-0.5">2. Publication Clearance</span>
+                          <span class="font-semibold text-navy-900">${escapeHtml(activeCase.readiness.clearance)}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-bordergrey">
+                          <span class="font-bold text-slate-500 block mb-0.5">3. External Adoption Evidence</span>
+                          <span class="font-semibold text-navy-900">${escapeHtml(activeCase.readiness.adoption)}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1">The problem</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCase.problem)}</p>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1">What was tried</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCase.whatWasTried)}</p>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1">What changed</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCase.whatChanged)}</p>
+                    </div>
+
+                    <!-- Evidence Limitations Box -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg">
+                      <h3 class="text-sm font-bold text-amber-950 mb-1">What the evidence can and cannot tell us</h3>
+                      <p class="text-amber-950 text-xs sm:text-sm leading-relaxed">${escapeHtml(activeCase.evidenceLimits)}</p>
+                    </div>
+
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 mb-1">What another force could reuse</h3>
+                      <p class="text-slate-700 leading-relaxed">${escapeHtml(activeCase.whatOthersCanReuse)}</p>
+                    </div>
+
+                    <!-- Authoritative Blueprint Link -->
+                    <div class="bg-teal-50 border border-teal-600/30 rounded-xl p-4">
+                      <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Authoritative Blueprint / Adoption Pack</div>
+                      <div class="font-bold text-navy-900">${escapeHtml(activeCase.blueprintLink)}</div>
+                      <div class="text-xs text-slate-700 mt-1"><strong>Access status:</strong> ${escapeHtml(activeCase.accessStatus)}</div>
+                    </div>
+
+                    <!-- Governance Footer -->
+                    <div class="border-t border-bordergrey pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-600 bg-surface -mx-6 -mb-6 px-6 py-4">
+                      <div><span class="font-bold text-navy-900 block">Content Owner</span>${escapeHtml(activeCase.governance.owner)}</div>
+                      <div><span class="font-bold text-navy-900 block">Last Reviewed</span>${escapeHtml(activeCase.governance.lastReviewed)}</div>
+                      <div><span class="font-bold text-navy-900 block">Next Review Date</span>${escapeHtml(activeCase.governance.nextReview)}</div>
+                      <div><span class="font-bold text-navy-900 block">Approval Status</span><span class="text-teal-700 font-semibold">${escapeHtml(activeCase.governance.status)}</span></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- PAGE 5: FUNDING & OPPORTUNITIES ---
+    function renderFundingTable(rows) {
+      return `
+        <div class="overflow-x-auto border border-bordergrey rounded-xl shadow-sm">
+          <table class="min-w-full divide-y divide-bordergrey text-left text-xs sm:text-sm">
+            <thead class="bg-navy-900 text-white">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Programme</th>
+                <th class="px-4 py-3 font-semibold">Who can apply</th>
+                <th class="px-4 py-3 font-semibold">Stage supported</th>
+                <th class="px-4 py-3 font-semibold">Current status &amp; deadlines</th>
+                <th class="px-4 py-3 font-semibold">Official guidance &amp; examples</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-bordergrey bg-white">
+              ${rows.map(r => `
+                <tr class="hover:bg-surface/60">
+                  <td class="px-4 py-4 font-bold text-navy-900 align-top">${escapeHtml(r.name)}</td>
+                  <td class="px-4 py-4 text-slate-700 align-top">${escapeHtml(r.who)}</td>
+                  <td class="px-4 py-4 align-top"><span class="inline-block px-2 py-0.5 rounded bg-navy-100 text-navy-900 text-xs font-semibold">${escapeHtml(r.stage)}</span></td>
+                  <td class="px-4 py-4 text-slate-700 align-top">
+                    <div class="font-semibold text-navy-900">${escapeHtml(r.status)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.deadlines)}</div>
+                  </td>
+                  <td class="px-4 py-4 align-top space-y-1.5">
+                    <a href="${escapeHtml(r.linkUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 hover:text-navy-900 block">${escapeHtml(r.linkText)}</a>
+                    <div class="text-xs text-slate-600"><strong>Examples:</strong> ${escapeHtml(r.examples)}</div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderFundingPage() {
+      return `
+        <section class="bg-navy-900 text-white py-10 border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-xs uppercase tracking-wider text-teal-500 font-bold mb-2">Policing Research &amp; Innovation</div>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Funding &amp; Opportunities</h1>
+            <p class="text-slate-200 max-w-3xl text-sm sm:text-base">
+              Compare policing S&amp;T funding programmes separately from external research and innovation funds. We link directly to each fund owner for authoritative rules rather than maintaining a duplicate copy.
+            </p>
+          </div>
+        </section>
+
+        <section class="py-10 bg-white space-y-12">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div>
+              <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Section A</span>
+                <h2 class="text-2xl font-bold text-navy-900 mt-0.5">Policing S&amp;T Funding Programmes</h2>
+              </div>
+              ${renderFundingTable(appData.fundingPolicing)}
+            </div>
+
+            <div>
+              <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Section B</span>
+                <h2 class="text-2xl font-bold text-navy-900 mt-0.5">External Funding Opportunities</h2>
+                <p class="text-sm text-slate-600 mt-1">External UK and international research funds where policing teams can participate as project partners or end-users.</p>
+              </div>
+              ${renderFundingTable(appData.fundingExternal)}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- PAGE 6: WORK WITH US ---
+    function renderWorkWithUsPage() {
+      return `
+        <section class="bg-navy-900 text-white py-10 border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-xs uppercase tracking-wider text-teal-500 font-bold mb-2">Policing Research &amp; Innovation</div>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Work With Us</h1>
+            <p class="text-slate-200 max-w-3xl text-sm sm:text-base">
+              Distinct routes into the policing science and innovation network depending on your role and what you want to achieve.
+            </p>
+          </div>
+        </section>
+
+        <section class="py-10 bg-white">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <!-- Mandatory Procurement / Funding Disclaimer Banner -->
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-5 text-sm text-amber-950">
+              <strong>Please note:</strong> Submitting an enquiry or sharing a capability through these routes does <strong>not</strong> constitute a procurement exercise, tender process, or funding commitment.
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-surface border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Route 1</span>
+                  <h2 class="text-xl font-bold text-navy-900 mt-1 mb-2">Police Teams &amp; Forces</h2>
+                  <p class="text-sm text-slate-700 mb-4">Discuss an operational problem, scope a funding bid, or share local force learning so others can benefit.</p>
+                </div>
+                <button type="button" onclick="navigateTo('regional')" class="px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold w-fit transition">
+                  Find your regional RSIM →
+                </button>
+              </div>
+
+              <div class="bg-surface border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Route 2</span>
+                  <h2 class="text-xl font-bold text-navy-900 mt-1 mb-2">Academic Researchers</h2>
+                  <p class="text-sm text-slate-700 mb-4">Connect with policing expertise via <strong>P-ACE (Policing Academic Centres of Excellence)</strong> and align research proposals to published ARIs.</p>
+                </div>
+                <button type="button" onclick="navigateTo('challenges')" class="px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold w-fit transition">
+                  Explore Challenges &amp; ARIs →
+                </button>
+              </div>
+
+              <div class="bg-surface border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Route 3</span>
+                  <h2 class="text-xl font-bold text-navy-900 mt-1 mb-2">Industry &amp; Suppliers</h2>
+                  <p class="text-sm text-slate-700 mb-4">Respond to published policing challenges through the existing national industry engagement route and approved market engagement events.</p>
+                </div>
+                <button type="button" onclick="showToast('Industry engagement routes open via science.police.uk/industry (prototype link).', 'info')" class="px-4 py-2.5 rounded-lg bg-white border border-navy-900 text-navy-900 hover:bg-navy-100 text-xs sm:text-sm font-semibold w-fit transition">
+                  View Industry Engagement Route →
+                </button>
+              </div>
+
+              <div class="bg-surface border border-bordergrey rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Route 4</span>
+                  <h2 class="text-xl font-bold text-navy-900 mt-1 mb-2">Government &amp; Third-Sector Partners</h2>
+                  <p class="text-sm text-slate-700 mb-4">Collaborate on cross-sector data, public space safety, vulnerability, and shared evidence programmes.</p>
+                </div>
+                <button type="button" onclick="showToast('Cross-sector partnership enquiries are routed via OPCSA Partnerships.', 'info')" class="px-4 py-2.5 rounded-lg bg-white border border-navy-900 text-navy-900 hover:bg-navy-100 text-xs sm:text-sm font-semibold w-fit transition">
+                  Contact OPCSA Partnerships →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- PAGE 7: THEMES, EVENTS & LEARNING ---
+    function renderThemesPage() {
+      const starterThemes = ["Investigations & Digital Evidence", "Forensics", "AI & Data"];
+      const themeChallenges = appData.challenges.filter(c => c.theme === activeThemeFilter);
+      const themeCases = appData.caseStudies.filter(c => c.theme === activeThemeFilter);
+      const themeResources = appData.resources.filter(r => r.theme === activeThemeFilter);
+      const filteredEvents = eventThemeFilter === "All" ? appData.events : appData.events.filter(e => e.theme === eventThemeFilter);
+
+      return `
+        <section class="bg-navy-900 text-white py-10 border-b-4 border-teal-600">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-xs uppercase tracking-wider text-teal-500 font-bold mb-2">Policing Research &amp; Innovation</div>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Themes, Events &amp; Learning</h1>
+            <p class="text-slate-200 max-w-3xl text-sm sm:text-base">
+              Bringing related challenges, case studies, resources, and events together by theme—with one unified events calendar and clear signposting to the Academy.
+            </p>
+          </div>
+        </section>
+
+        <section class="py-10 bg-white space-y-12">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <!-- Starter Themes Explorer -->
+            <div>
+              <h2 class="text-2xl font-bold text-navy-900 mb-4">Explore by Theme</h2>
+              <div class="flex flex-wrap gap-2 mb-6">
+                ${starterThemes.map(t => `
+                  <button type="button" onclick="activeThemeFilter='${t}'; renderPage();" class="px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                    activeThemeFilter === t ? 'bg-teal-600 text-white shadow-sm' : 'bg-surface border border-bordergrey text-navy-900 hover:bg-navy-100'
+                  }">${escapeHtml(t)}</button>
+                `).join("")}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-surface border border-bordergrey rounded-xl p-6">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-3">Related Challenges</h3>
+                  <div class="space-y-2.5">
+                    ${themeChallenges.length ? themeChallenges.map(c => `
+                      <div class="bg-white p-3.5 rounded-lg border border-bordergrey">
+                        <div class="font-bold text-sm text-navy-900">${escapeHtml(c.title)}</div>
+                        <button type="button" onclick="selectedChallengeId='${c.id}'; navigateTo('challenges');" class="text-xs text-teal-700 font-semibold mt-1">View challenge →</button>
+                      </div>
+                    `).join("") : `<p class="text-xs text-slate-500">No challenges tagged yet.</p>`}
+                  </div>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-3">Related Case Studies</h3>
+                  <div class="space-y-2.5">
+                    ${themeCases.length ? themeCases.map(c => `
+                      <div class="bg-white p-3.5 rounded-lg border border-bordergrey">
+                        <div class="text-[11px] font-bold text-navy-900 mb-0.5">${escapeHtml(c.stageLabel)}</div>
+                        <div class="font-bold text-sm text-navy-900">${escapeHtml(c.title)}</div>
+                        <button type="button" onclick="selectedCaseId='${c.id}'; navigateTo('cases');" class="text-xs text-teal-700 font-semibold mt-1">Read case study →</button>
+                      </div>
+                    `).join("") : `<p class="text-xs text-slate-500">No case studies tagged yet.</p>`}
+                  </div>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-3">Resources &amp; Insights</h3>
+                  <div class="space-y-2.5">
+                    ${themeResources.length ? themeResources.map(r => `
+                      <div class="bg-white p-3.5 rounded-lg border border-bordergrey">
+                        <div class="text-[11px] font-semibold text-slate-500">${escapeHtml(r.type)}</div>
+                        <div class="font-bold text-sm text-navy-900">${escapeHtml(r.title)}</div>
+                        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-teal-700 font-semibold mt-1 inline-block">Open resource ↗</a>
+                      </div>
+                    `).join("") : `<p class="text-xs text-slate-500">No resources tagged yet.</p>`}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unified Events Calendar -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <h2 class="text-2xl font-bold text-navy-900">Events Calendar</h2>
+                <select onchange="eventThemeFilter=this.value; renderPage();" class="rounded-lg border border-bordergrey px-3 py-1.5 text-xs sm:text-sm bg-white">
+                  <option value="All" ${eventThemeFilter==='All'?'selected':''}>All Themes</option>
+                  ${starterThemes.map(t => `<option value="${t}" ${eventThemeFilter===t?'selected':''}>${escapeHtml(t)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                ${filteredEvents.map(ev => `
+                  <div class="border border-bordergrey rounded-xl p-5 bg-white shadow-sm">
+                    <div class="text-xs font-bold text-teal-700 mb-1">${escapeHtml(ev.dateLabel)} · ${escapeHtml(ev.region)}</div>
+                    <h3 class="font-bold text-base text-navy-900 mb-1.5">${escapeHtml(ev.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-3">${escapeHtml(ev.summary)}</p>
+                    <div class="text-xs text-slate-500 font-medium">Location: ${escapeHtml(ev.location)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- News & Updates -->
+            <div>
+              <h2 class="text-2xl font-bold text-navy-900 mb-4">News &amp; Updates</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                ${appData.news.map(n => `
+                  <div class="border border-bordergrey rounded-xl p-5 bg-surface">
+                    <div class="text-xs font-bold text-slate-500 mb-1">${escapeHtml(n.date)} · ${escapeHtml(n.theme)}</div>
+                    <h3 class="font-bold text-base text-navy-900 mb-1.5">${escapeHtml(n.title)}</h3>
+                    <p class="text-sm text-slate-700">${escapeHtml(n.summary)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Signpost to Police Science and Technology Academy -->
+            <div class="bg-navy-900 text-white rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-teal-500 mb-1">Professional Development &amp; Communities</div>
+                <h2 class="text-xl sm:text-2xl font-bold mb-2">Police Science and Technology Academy</h2>
+                <p class="text-sm text-slate-300 max-w-2xl">
+                  Looking for professional development, technical training, or communities of practice? The Academy remains distinct from this public hub and supports the S&amp;T profession across Engage, Evolve, and Embed.
+                </p>
+              </div>
+              <a href="https://science.police.uk/" target="_blank" rel="noopener noreferrer" class="shrink-0 px-5 py-3 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold transition">
+                Go to the S&amp;T Academy ↗
+              </a>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 4. MODAL & EDITOR / RSIM WORKFLOW LOGIC
+    // =========================================================================
+    function openInfographicModal() {
+      document.getElementById("infographic-modal").classList.remove("hidden");
+    }
+    function closeInfographicModal() {
+      document.getElementById("infographic-modal").classList.add("hidden");
+    }
+
+    function openEditorDrawer(tab = "submit") {
+      document.getElementById("editor-drawer-backdrop").classList.remove("hidden");
+      document.getElementById("editor-drawer").classList.remove("hidden");
+      switchEditorTab(tab);
+      renderExportButtons();
+      renderReviewQueue();
+    }
+    function closeEditorDrawer() {
+      document.getElementById("editor-drawer-backdrop").classList.add("hidden");
+      document.getElementById("editor-drawer").classList.add("hidden");
+    }
+    document.getElementById("toggle-editor-btn").addEventListener("click", () => openEditorDrawer("submit"));
+
+    function switchEditorTab(tab) {
+      ["submit", "queue", "export"].forEach(t => {
+        document.getElementById(`editor-tab-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.classList.add("border-teal-600", "text-navy-900", "bg-white");
+          btn.classList.remove("border-transparent", "text-slate-600");
+        } else {
+          btn.classList.remove("border-teal-600", "text-navy-900", "bg-white");
+          btn.classList.add("border-transparent", "text-slate-600");
+        }
+      });
+    }
+
+    function toggleBlueprintFields() {
+      const type = document.getElementById("ed-type").value;
+      document.getElementById("blueprint-governance-box").classList.toggle("hidden", type !== "case");
+    }
+
+    document.getElementById("rsim-content-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const item = {
+        queueId: "q-" + Date.now(),
+        submittedAt: new Date().toISOString().slice(0, 10),
+        type: document.getElementById("ed-type").value,
+        theme: document.getElementById("ed-theme").value,
+        title: document.getElementById("ed-title").value.trim(),
+        summary: document.getElementById("ed-summary").value.trim(),
+        region: document.getElementById("ed-region").value,
+        stage: document.getElementById("ed-stage").value,
+        readiness: {
+          validation: document.getElementById("ed-val").value,
+          clearance: document.getElementById("ed-clear").value,
+          adoption: document.getElementById("ed-adopt").value
+        },
+        governance: {
+          owner: document.getElementById("ed-owner").value.trim(),
+          lastReviewed: new Date().toISOString().slice(0, 10),
+          nextReview: document.getElementById("ed-review-date").value,
+          status: document.getElementById("ed-pub-status").value
+        }
+      };
+      reviewQueue.unshift(item);
+      updateQueueBadges();
+      this.reset();
+      showToast("Change queued for review (live preview unchanged until approved).", "success");
+      switchEditorTab("queue");
+      renderReviewQueue();
+    });
+
+    function updateQueueBadges() {
+      const count = reviewQueue.length;
+      document.getElementById("queue-count-tab").textContent = count;
+      const topBadge = document.getElementById("queue-badge-top");
+      topBadge.textContent = `${count} pending review`;
+      topBadge.classList.toggle("hidden", count === 0);
+    }
+
+    function renderReviewQueue() {
+      const container = document.getElementById("review-queue-list");
+      if (reviewQueue.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center bg-surface border border-bordergrey rounded-xl text-xs text-slate-600">No items currently awaiting review. Use "Add / Edit Content" to submit an RSIM draft.</div>`;
+        return;
+      }
+      container.innerHTML = reviewQueue.map((item, idx) => `
+        <div class="border border-bordergrey rounded-xl p-4 bg-white space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold uppercase">${escapeHtml(item.type)} · ${escapeHtml(item.governance.status)}</span>
+            <span class="text-[11px] text-slate-500">Submitted ${escapeHtml(item.submittedAt)}</span>
+          </div>
+          <div class="font-bold text-sm text-navy-900">${escapeHtml(item.title)}</div>
+          <p class="text-xs text-slate-600">${escapeHtml(item.summary)}</p>
+          <div class="text-[11px] text-slate-500">Owner: <strong>${escapeHtml(item.governance.owner)}</strong> · Review Date: ${escapeHtml(item.governance.nextReview)}</div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="approveQueueItem(${idx})" class="px-3 py-1.5 rounded bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">
+              Approve &amp; Publish to Preview
+            </button>
+            <button type="button" onclick="removeQueueItem(${idx})" class="px-3 py-1.5 rounded border border-bordergrey hover:bg-red-50 text-red-700 text-xs font-semibold">
+              Remove
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function approveQueueItem(idx) {
+      const item = reviewQueue.splice(idx, 1)[0];
+      if (!item) return;
+      item.governance.status = "Cleared for Public Site";
+      const id = "custom-" + Date.now();
+
+      if (item.type === "case") {
+        appData.caseStudies.unshift({
+          id,
+          title: item.title,
+          theme: item.theme,
+          region: item.region,
+          stage: item.stage,
+          stageLabel: `Stage: ${item.stage}`,
+          summary: item.summary,
+          problem: item.summary,
+          whatWasTried: "Added via RSIM Editor workflow.",
+          whatChanged: "Recorded in approved public summary.",
+          evidenceLimits: "Refer to project evaluation documentation for full methodology and limitations.",
+          whatOthersCanReuse: "Contact content owner for adaptation guidance.",
+          blueprintLink: "Authoritative Blueprint / Adoption Pack",
+          accessStatus: item.readiness.clearance,
+          readiness: item.readiness,
+          governance: item.governance
+        });
+      } else if (item.type === "event") {
+        appData.events.unshift({
+          id,
+          title: item.title,
+          date: item.governance.nextReview,
+          dateLabel: item.governance.nextReview,
+          location: item.region,
+          theme: item.theme,
+          region: item.region,
+          summary: item.summary,
+          governance: item.governance
+        });
+      } else if (item.type === "resource") {
+        appData.resources.unshift({
+          id,
+          title: item.title,
+          theme: item.theme,
+          type: "Approved Resource",
+          summary: item.summary,
+          url: "https://science.police.uk/",
+          governance: item.governance
+        });
+      } else if (item.type === "news") {
+        appData.news.unshift({
+          id,
+          title: item.title,
+          date: item.submittedAt,
+          theme: item.theme,
+          summary: item.summary,
+          governance: item.governance
+        });
+      } else if (item.type === "challenge") {
+        appData.challenges.unshift({
+          id,
+          title: item.title,
+          theme: item.theme,
+          featured: false,
+          summary: item.summary,
+          problem: item.summary,
+          whoItAffects: "Police teams and partners.",
+          whatBetterLooksLike: "Evidence-led operational improvement.",
+          whatIsKnown: "Scoped via RSIM network.",
+          whereCollaborationHelps: "Academic and industry collaboration.",
+          aris: ["Policing Areas of Research Interest"],
+          governance: item.governance
+        });
+      }
+
+      updateQueueBadges();
+      renderReviewQueue();
+      renderPage();
+      showToast(`Approved & published "${item.title}" to live preview and HTML exports.`, "success");
+    }
+
+    function removeQueueItem(idx) {
+      reviewQueue.splice(idx, 1);
+      updateQueueBadges();
+      renderReviewQueue();
+      showToast("Item removed from review queue.", "info");
+    }
+
+    function exportReviewQueueJSON() {
+      downloadFile("rsim-review-queue.json", JSON.stringify(reviewQueue, null, 2), "application/json");
+    }
+
+    function downloadContentBundle() {
+      downloadFile("opcsa-hub-content-bundle.json", JSON.stringify(appData, null, 2), "application/json");
+      showToast("Downloaded JSON content bundle.", "success");
+    }
+
+    function importContentBundle(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.regions && parsed.challenges && parsed.caseStudies) {
+            appData = parsed;
+            renderPage();
+            showToast("Content bundle loaded successfully.", "success");
+          } else {
+            showToast("Invalid content bundle format.", "warn");
+          }
+        } catch (err) {
+          showToast("Could not parse JSON file.", "warn");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 5. STANDALONE HTML5 PAGE GENERATOR (Zero External Dependencies)
+    // =========================================================================
+    function downloadFile(filename, content, mimeType = "text/html") {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderExportButtons() {
+      const container = document.getElementById("export-buttons-list");
+      container.innerHTML = HUB_PAGES.map(p => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-lg border border-bordergrey bg-surface">
+          <div>
+            <div class="font-bold text-sm text-navy-900">${escapeHtml(p.label)}</div>
+            <div class="text-xs text-slate-600 font-mono">${escapeHtml(p.filename)}</div>
+          </div>
+          <button type="button" onclick="exportStandalonePage('${p.id}')" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shrink-0 transition">
+            Download HTML
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function getStandaloneCSS() {
+      return `
+    :root {
+      --navy-900: #0b1d3a;
+      --navy-800: #13294b;
+      --teal-600: #007a87;
+      --teal-500: #00a3ad;
+      --surface: #f4f6f8;
+      --border: #d8e0e8;
+      --ink: #1a202c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; line-height: 1.6; }
+    a { color: var(--teal-600); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--teal-500); outline-offset: 2px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    header { background: #fff; border-bottom: 1px solid var(--border); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 700; color: var(--navy-900); text-decoration: none; font-size: 1.05rem; }
+    .brand small { display: block; font-weight: 500; color: #4a5568; font-size: 0.78rem; }
+    .subnav { background: var(--navy-800); padding: 10px 0; }
+    .subnav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .subnav-links a { color: #e2e8f0; text-decoration: none; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; font-weight: 500; }
+    .subnav-links a.active, .subnav-links a:hover { background: var(--teal-600); color: #fff; }
+    .hero { background: var(--navy-900); color: #fff; padding: 44px 0; border-bottom: 4px solid var(--teal-600); }
+    .hero h1 { margin: 0 0 12px; font-size: 2rem; line-height: 1.2; }
+    .hero p { max-width: 760px; color: #e2e8f0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .btn-primary { background: var(--teal-600); color: #fff; }
+    .btn-white { background: #fff; color: var(--navy-900); }
+    .section { padding: 40px 0; border-bottom: 1px solid var(--border); }
+    .section-alt { background: var(--surface); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .badge { display: inline-block; background: #e8eef5; color: var(--navy-900); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px; }
+    .callout { background: #fffbeb; border-left: 4px solid #d97706; padding: 16px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+    .callout-teal { background: #e6f5f6; border: 1px solid #007a87; padding: 16px; border-radius: 8px; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--navy-900); color: #fff; }
+    footer { background: var(--navy-900); color: #cbd5e1; padding: 32px 0; margin-top: 40px; font-size: 0.85rem; border-top: 4px solid var(--teal-600); }
+      `;
+    }
+
+    function buildStandaloneWrapper(pageObj, bodyContent) {
+      const navLinks = HUB_PAGES.map(p =>
+        `<a href="${p.filename}" class="${p.id === pageObj.id ? 'active' : ''}">${escapeHtml(p.label)}</a>`
+      ).join("\n        ");
+
+      return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(pageObj.label)} | Policing Research &amp; Innovation | science.police.uk</title>
+  <style>${getStandaloneCSS()}</style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="policing-research-innovation.html" class="brand">
+        Science and Technology in Policing
+        <small>Office of the Police Chief Scientific Adviser | science.police.uk</small>
+      </a>
+    </div>
+    <nav class="subnav" aria-label="Policing Research and Innovation Hub">
+      <div class="container subnav-links">
+        ${navLinks}
+      </div>
+    </nav>
+  </header>
+
+  <main>
+${bodyContent}
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>Office of the Police Chief Scientific Adviser (OPCSA) — Science and Technology in Policing</strong>
+      <p>Standalone HTML5 page exported from the Policing Research &amp; Innovation Hub prototype. Look for <code>&lt;!-- EDITABLE SECTION --&gt;</code> comments in the source to update content directly.</p>
+    </div>
+  </footer>
+</body>
+</html>`;
+    }
+
+    function exportStandalonePage(pageId) {
+      const pageObj = HUB_PAGES.find(p => p.id === pageId);
+      if (!pageObj) return;
+      let body = "";
+
+      if (pageId === "hub") {
+        body = `
+    <!-- EDITABLE SECTION: Hero Opening -->
+    <section class="hero">
+      <div class="container">
+        <h1>From policing problems to evidence that others can use</h1>
+        <p><strong>Find out what policing needs to solve, what forces and partners are testing, and what others can learn from the results.</strong></p>
+        <p>Our regional science and innovation network helps police teams connect with researchers, industry and other partners. Whether you have a problem to solve, evidence to share or expertise to offer, start here.</p>
+        <div class="btn-row">
+          <a href="regional-network.html" class="btn btn-primary">Find regional support</a>
+          <a href="policing-challenges.html" class="btn btn-white">Explore policing challenges</a>
+          <a href="case-studies-blueprints.html" class="btn btn-white">See what forces are learning</a>
+          <a href="funding-opportunities.html" class="btn btn-white">Find funding</a>
+        </div>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Hero Opening -->
+
+    <!-- EDITABLE SECTION: See the Work in Practice -->
+    <section class="section section-alt">
+      <div class="container">
+        <h2>See the work in practice</h2>
+        <div class="grid-3">
+          ${appData.caseStudies.slice(0, 3).map(c => `
+          <div class="card">
+            <span class="badge">${escapeHtml(c.stageLabel)}</span>
+            <h3>${escapeHtml(c.title)}</h3>
+            <p>${escapeHtml(c.summary)}</p>
+            <a href="case-studies-blueprints.html">Read case study &rarr;</a>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: See the Work in Practice -->
+
+    <!-- EDITABLE SECTION: How the System Fits Together -->
+    <section class="section">
+      <div class="container">
+        <h2>How the system fits together</h2>
+        <div class="grid-3">
+          <div class="card"><h3>1. Engage</h3><p>Defining operational policing challenges, connecting forces with the Problem Book, ARIs, and regional networks.</p></div>
+          <div class="card"><h3>2. Evolve</h3><p>Testing ideas through academic collaboration (P-ACE), industry engagement, and targeted funding (Police STAR, Test &amp; Learn).</p></div>
+          <div class="card"><h3>3. Embed</h3><p>Rigorous evaluation informing national blueprints, force-to-force adoption—or an evidence-based decision not to proceed.</p></div>
+        </div>
+        <div class="callout-teal">
+          <strong>The S&amp;T Profession &amp; Police Science and Technology Academy:</strong> Supporting the entire journey across Engage, Evolve, and Embed—not as a final step.
+        </div>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: How the System Fits Together -->`;
+      } else if (pageId === "regional") {
+        const reg = appData.regions.find(r => r.id === selectedRegionId) || appData.regions[0];
+        body = `
+    <!-- EDITABLE SECTION: Regional Network Intro -->
+    <section class="hero">
+      <div class="container">
+        <h1>Regional Network — ${escapeHtml(reg.name)}</h1>
+        <p>What does a Regional Science and Innovation Manager (RSIM) do? An RSIM connects police forces with researchers, funding, and evaluated national blueprints.</p>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Regional Network Intro -->
+
+    <!-- EDITABLE SECTION: Regional Profile -->
+    <section class="section">
+      <div class="container">
+        <h2>${escapeHtml(reg.name)} Regional Profile</h2>
+        <p><strong>Forces covered:</strong> ${reg.forces.map(escapeHtml).join(", ")}</p>
+        <p><strong>How the regional team can help:</strong> ${escapeHtml(reg.howWeHelp)}</p>
+        <div class="callout-teal"><strong>Approved Contact Route:</strong> ${escapeHtml(reg.contactRoute)}</div>
+        <h3>Current Priorities</h3>
+        <ul>${reg.priorities.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+        <h3>Selected Projects</h3>
+        <ul>${reg.projects.map(p => `<li><strong>${escapeHtml(p.title)}</strong> — Stage: ${escapeHtml(p.stage)}</li>`).join("")}</ul>
+        <p><small>Content Owner: ${escapeHtml(reg.governance.owner)} | Next Review: ${escapeHtml(reg.governance.nextReview)} | Status: ${escapeHtml(reg.governance.status)}</small></p>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Regional Profile -->`;
+      } else if (pageId === "challenges") {
+        const ch = appData.challenges.find(c => c.id === selectedChallengeId) || appData.challenges[0];
+        body = `
+    <!-- EDITABLE SECTION: Challenge Header -->
+    <section class="hero">
+      <div class="container">
+        <h1>${escapeHtml(ch.title)}</h1>
+        <p>Topic: ${escapeHtml(ch.theme)} — Approved Public Policing Challenge</p>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Challenge Header -->
+
+    <!-- EDITABLE SECTION: Challenge Details -->
+    <section class="section">
+      <div class="container">
+        <h2>The problem</h2><p>${escapeHtml(ch.problem)}</p>
+        <h2>Who it affects</h2><p>${escapeHtml(ch.whoItAffects)}</p>
+        <h2>What better looks like</h2><p>${escapeHtml(ch.whatBetterLooksLike)}</p>
+        <h2>What is already known</h2><p>${escapeHtml(ch.whatIsKnown)}</p>
+        <h2>Where collaboration would help</h2><p>${escapeHtml(ch.whereCollaborationHelps)}</p>
+        <div class="callout-teal">
+          <strong>Related Publications:</strong> <a href="${PROBLEM_BOOK_URL}" target="_blank" rel="noopener noreferrer">NPCC Policing Problem Book 2025 (PDF)</a>
+        </div>
+        <div class="callout">
+          <strong>Authorised Police &amp; Partner Access:</strong> Fuller internal technical detail and sensitive operational requirements sit in the permissioned internal workspace (RSIM Zone / SharePoint).
+        </div>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Challenge Details -->`;
+      } else if (pageId === "cases") {
+        const cs = appData.caseStudies.find(c => c.id === selectedCaseId) || appData.caseStudies[0];
+        body = `
+    <!-- EDITABLE SECTION: Case Study Header -->
+    <section class="hero">
+      <div class="container">
+        <span class="badge">${escapeHtml(cs.stageLabel)}</span>
+        <h1>${escapeHtml(cs.title)}</h1>
+        <p>${escapeHtml(cs.region)} | Theme: ${escapeHtml(cs.theme)}</p>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Case Study Header -->
+
+    <!-- EDITABLE SECTION: Case Study Body -->
+    <section class="section">
+      <div class="container">
+        <div class="callout-teal">
+          <strong>Blueprint Readiness:</strong> Validation: ${escapeHtml(cs.readiness.validation)} | Clearance: ${escapeHtml(cs.readiness.clearance)} | Adoption: ${escapeHtml(cs.readiness.adoption)}
+        </div>
+        <h2>The problem</h2><p>${escapeHtml(cs.problem)}</p>
+        <h2>What was tried</h2><p>${escapeHtml(cs.whatWasTried)}</p>
+        <h2>What changed</h2><p>${escapeHtml(cs.whatChanged)}</p>
+        <div class="callout"><strong>What the evidence can and cannot tell us:</strong> ${escapeHtml(cs.evidenceLimits)}</div>
+        <h2>What another force could reuse</h2><p>${escapeHtml(cs.whatOthersCanReuse)}</p>
+        <p><strong>Blueprint / Adoption Pack:</strong> ${escapeHtml(cs.blueprintLink)} (${escapeHtml(cs.accessStatus)})</p>
+      </div>
+    </section>
+    <!-- END EDITABLE SECTION: Case Study Body -->`;
+      } else if (pageId === "funding") {
+        const tableHtml = rows => `<table><thead><tr><th>Programme</th><th>Who can apply</th><th>Stage</th><th>Status &amp; Deadlines</th><th>Official Guidance</th></tr></thead><tbody>${
+          rows.map(r => `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td>${escapeHtml(r.who)}</td><td>${escapeHtml(r.stage)}</td><td>${escapeHtml(r.status)} (${escapeHtml(r.deadlines)})</td><td><a href="${escapeHtml(r.linkUrl)}">${escapeHtml(r.linkText)}</a></td></tr>`).join("")
+        }</tbody></table>`;
+        body = `
+    <!-- EDITABLE SECTION: Funding Tables -->
+    <section class="hero"><div class="container"><h1>Funding &amp; Opportunities</h1><p>Policing S&amp;T programmes separated from external research and innovation funds.</p></div></section>
+    <section class="section"><div class="container"><h2>Policing S&amp;T Funding Programmes</h2>${tableHtml(appData.fundingPolicing)}<h2>External Funding Opportunities</h2>${tableHtml(appData.fundingExternal)}</div></section>
+    <!-- END EDITABLE SECTION: Funding Tables -->`;
+      } else if (pageId === "work") {
+        body = `
+    <!-- EDITABLE SECTION: Work With Us -->
+    <section class="hero"><div class="container"><h1>Work With Us</h1><p>Distinct entry routes for police teams, academic researchers, industry, and government/third-sector partners.</p></div></section>
+    <section class="section"><div class="container">
+      <div class="callout"><strong>Please note:</strong> Submitting an enquiry or sharing a capability does not constitute a procurement exercise, tender process, or funding commitment.</div>
+      <div class="grid-2">
+        <div class="card"><h3>Police Teams</h3><p>Discuss a problem or share learning via your regional RSIM.</p></div>
+        <div class="card"><h3>Academic Researchers</h3><p>Find policing expertise through P-ACE (Policing Academic Centres of Excellence).</p></div>
+        <div class="card"><h3>Industry &amp; Suppliers</h3><p>Respond to published challenges through the existing engagement route.</p></div>
+        <div class="card"><h3>Government &amp; Third-Sector</h3><p>Collaborate on cross-sector data and evidence sharing.</p></div>
+      </div>
+    </div></section>
+    <!-- END EDITABLE SECTION: Work With Us -->`;
+      } else if (pageId === "themes") {
+        body = `
+    <!-- EDITABLE SECTION: Themes & Events -->
+    <section class="hero"><div class="container"><h1>Themes, Events &amp; Learning</h1><p>Starter themes: Investigations &amp; Digital Evidence, Forensics, and AI &amp; Data.</p></div></section>
+    <section class="section"><div class="container">
+      <h2>Upcoming Events</h2>
+      <div class="grid-3">${appData.events.map(e => `<div class="card"><strong>${escapeHtml(e.dateLabel)}</strong><h3>${escapeHtml(e.title)}</h3><p>${escapeHtml(e.summary)}</p></div>`).join("")}</div>
+      <div class="callout-teal"><strong>Police Science and Technology Academy:</strong> Visit the Academy for professional development and communities of practice.</div>
+    </div></section>
+    <!-- END EDITABLE SECTION: Themes & Events -->`;
+      }
+
+      const fullHtml = buildStandaloneWrapper(pageObj, body);
+      downloadFile(pageObj.filename, fullHtml, "text/html");
+      showToast(`Exported standalone file: ${pageObj.filename}`, "success");
+    }
+
+    // =========================================================================
+    // 6. INITIALISE APPLICATION
+    // =========================================================================
+    renderSubNav();
+    renderPage();
+    updateQueueBadges();
+  </script>
+</body>
+</html>
